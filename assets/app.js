@@ -154,14 +154,14 @@ document.querySelectorAll('.view [data-role=cta]').forEach(function(c){for(var p
     if(!ar.classList.contains('cta-arrows')){
      var p0=ar.querySelector('path'),col=(p0&&p0.getAttribute('stroke'))||'#FFFAF7';
      ar.setAttribute('class','cta-arrows');ar.setAttribute('viewBox','0 0 15 13');
-     ar.innerHTML=[0,4.6,9.2].map(function(x,i){return '<path class="cx cx'+i+'" d="M'+(x+1)+' 2.2L'+(x+4.6)+' 6.5L'+(x+1)+' 10.8Z" fill="'+col+'" stroke="'+col+'" stroke-width="1" stroke-linejoin="round"/>'}).join('')
+     ar.innerHTML='<path class="cx cx0" d="M3.5 2.2L11.5 6.5L3.5 10.8Z" fill="'+col+'" stroke="'+col+'" stroke-width="1" stroke-linejoin="round"/>'
     }
    }else if(!c.querySelector('.cta-glyph')){
     var w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT,null),n,hit=null;
     while((n=w.nextNode())){if(/›\s*$/.test(n.nodeValue))hit=n}
     if(hit){
      hit.nodeValue=hit.nodeValue.replace(/›(\s*)$/,'$1');
-     var g=document.createElement('span');g.className='cta-glyph';g.setAttribute('aria-hidden','true');g.innerHTML='<i>▶</i><i>▶</i><i>▶</i>';
+     var g=document.createElement('span');g.className='cta-glyph';g.setAttribute('aria-hidden','true');g.innerHTML='<i>▶</i>';
      hit.parentNode.insertBefore(g,hit.nextSibling)
     }
    }

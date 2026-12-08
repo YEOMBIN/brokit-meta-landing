@@ -162,3 +162,6 @@ html.hdr-init .gnb-pc{transition:none!important}
 /* CTA arrow = solid triangles (▶) */
 .cta-glyph i{font-size:.6em;line-height:1;vertical-align:.12em}
 .cta-glyph i+i{margin-left:.05em}
+/* single ▶, optically centred with the label */
+.cta-glyph{margin-right:0;margin-left:.15em;font-size:1em}
+.cta-glyph i{font-size:.62em;vertical-align:.1em}
