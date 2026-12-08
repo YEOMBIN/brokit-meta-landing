@@ -69,3 +69,6 @@ if(tt){
  window.__tt=place;window.addEventListener('scroll',vis,{passive:true});window.addEventListener('resize',function(){place();vis()});place();vis();
 }
 })();
+
+// CTA shadows must not be clipped: release overflow on the ancestors of in-page CTAs (up to their section)
+document.querySelectorAll('.view [data-role=cta]').forEach(function(c){for(var p=c.parentElement;p&&!p.classList.contains('sec');p=p.parentElement)p.style.overflow='visible'});
