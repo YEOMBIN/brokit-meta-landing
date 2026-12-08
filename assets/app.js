@@ -29,7 +29,7 @@ function setH(box,open){box.classList.toggle('shut',!open);box.style.maxHeight=o
 function glyph(root,open){var t=root.querySelectorAll('.t,.t span');for(var i=0;i<t.length;i++){var s=t[i].textContent.trim();if(s==='+'||s==='−'){t[i].textContent=open?'−':'+'}}}
 document.querySelectorAll('[data-faq]').forEach(function(item,i){
  var a=item.querySelector('[data-answer]');if(!a)return;var q=item.firstElementChild;
- var open=i%5===0;setH(a,open);glyph(q,open);
+ var open=Array.prototype.indexOf.call(item.parentElement.children,item)===0;setH(a,open);glyph(q,open);
  q.setAttribute('role','button');q.setAttribute('tabindex','0');q.setAttribute('aria-expanded',open);
  function tog(){open=!open;setH(a,open);glyph(q,open);q.setAttribute('aria-expanded',open)}
  q.addEventListener('click',tog);q.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}});

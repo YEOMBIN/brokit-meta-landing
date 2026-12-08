@@ -151,7 +151,7 @@ function gen(tree, tag, css, opts = {}) {
       if (hug && parent && parent.lm && !n.abs) { /* hug width in flow */ }
       const bh = BR[n.id]; if (bh) { th.html = bh.h; dd.push('white-space:pre'); if (bh.ls != null) dd.push(`letter-spacing:${f2(bh.ls)}px`); }
       if (hug && n.v) dd.push(`width:${px(n.w)}`);
-      if (n.v && parent && parent.lm && !n.abs) dd.push(`height:${px(n.h)}`);
+      if (n.v && parent && parent.lm && !n.abs && !n.hh) dd.push(`height:${px(n.h)}`);
       if (hug && !n.segs[0].lh && n.segs.length === 1 && n.h < 60) dd.push(`line-height:${px(n.h)}`);
       return `<div class="t ${css.cls(dd.join(';'))}${hid}"${hug ? '' : ' data-wrap="1"'} data-id="${n.id}">${th.html}</div>`;
     }
