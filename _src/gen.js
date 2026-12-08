@@ -100,8 +100,8 @@ function gen(tree, tag, css, opts = {}) {
       const w = Array.isArray(n.sw) ? n.sw : [n.sw, n.sw, n.sw, n.sw]; const al = n.sa;
       const k = al === 'CENTER' ? .5 : 1; const inside = al !== 'OUTSIDE';
       const side = (t, r, b, l, ins) => { const parts = []; if (t) parts.push(`${ins ? 'inset ' : ''}0 ${ins ? t : -t}px 0 0 ${n.st}`); if (r) parts.push(`${ins ? 'inset ' : ''}${ins ? -r : r}px 0 0 0 ${n.st}`); if (b) parts.push(`${ins ? 'inset ' : ''}0 ${ins ? -b : b}px 0 0 ${n.st}`); if (l) parts.push(`${ins ? 'inset ' : ''}${ins ? l : -l}px 0 0 0 ${n.st}`); return parts; };
-      if (w.every(v => v === w[0])) { const t = w[0]; if (al === 'CENTER') { sh.push(`inset 0 0 0 ${f2(t / 2)}px ${n.st}`, `0 0 0 ${f2(t / 2)}px ${n.st}`); } else if (inside) sh.push(`inset 0 0 0 ${f2(t)}px ${n.st}`); else sh.push(`0 0 0 ${f2(t)}px ${n.st}`); }
-      else sh.push(...side(w[0], w[1], w[2], w[3], true));
+      if (w.every(v => v === w[0])) { const t = w[0]; if (al === 'CENTER') { sh.push(`inset 0 0 0 ${f2(t / 2)}px ${n.st}`, `0 0 0 ${f2(t / 2)}px ${n.st}`); } else if (inside) o.push(`border:${f2(t)}px solid ${n.st}`); else sh.push(`0 0 0 ${f2(t)}px ${n.st}`); }
+      else if (inside) o.push(`border-style:solid;border-color:${n.st};border-width:${w.map(v => f2(v) + 'px').join(' ')}`); else sh.push(...side(w[0], w[1], w[2], w[3], true));
     }
     if (n.ef) for (const e of n.ef) {
       if (e.t === 'DROP_SHADOW') sh.push(`${f2(e.x)}px ${f2(e.y)}px ${f2(e.r)}px ${f2(e.s)}px ${e.c}`);
@@ -138,9 +138,9 @@ function gen(tree, tag, css, opts = {}) {
     dd.push(...posStyle(n, parent, d));
     if (n.baked) {
       dd.push(`background:url(${tag.bake(n.baked)}) 0 0/100% 100% no-repeat`); if (n.op != null) dd.push(`opacity:${n.op}`);
-      return `<div class="${css.cls(dd.join(';'))}${hid}" data-n="${esc(n.n)}"></div>`;
+      return `<div class="${css.cls(dd.join(';'))}${hid}" data-n="${esc(n.n)}" data-id="${n.id}"></div>`;
     }
-    if (n.svg) { const svg = n.svg.replace('<svg ', '<svg style="width:100%;height:100%;display:block" ').replace(/\swidth="[^"]*"/, '').replace(/\sheight="[^"]*"/, ''); if (n.op != null) dd.push(`opacity:${n.op}`); return `<div class="${css.cls(dd.join(';'))}${hid}" data-n="${esc(n.n)}">${svg}</div>`; }
+    if (n.svg) { const svg = n.svg.replace('<svg ', '<svg style="width:100%;height:100%;display:block" ').replace(/\swidth="[^"]*"/, '').replace(/\sheight="[^"]*"/, ''); if (n.op != null) dd.push(`opacity:${n.op}`); return `<div class="${css.cls(dd.join(';'))}${hid}" data-n="${esc(n.n)}" data-id="${n.id}">${svg}</div>`; }
     if (n.t === 'TEXT') {
       const th = textHtml(n); dd.push(...th.decl);
       const tsh = (n.ef || []).filter(e => e.t === 'DROP_SHADOW').map(e => `${f2(e.x)}px ${f2(e.y)}px ${f2(e.r)}px ${e.c}`); if (tsh.length) dd.push(`text-shadow:${tsh.join(',')}`); if (n.op != null) dd.push(`opacity:${n.op}`);
@@ -149,7 +149,10 @@ function gen(tree, tag, css, opts = {}) {
       dd.push(`white-space:${hug ? 'pre' : 'pre-wrap'}`, 'word-break:keep-all', 'overflow-wrap:normal');
       if (n.tar === 'NONE' && n.av && n.av !== 'TOP') { dd.push('display:flex', 'flex-direction:column', `justify-content:${n.av === 'CENTER' ? 'center' : 'flex-end'}`); }
       if (hug && parent && parent.lm && !n.abs) { /* hug width in flow */ }
-      const bh = BR[n.id]; if (bh) { th.html = bh; dd.push('white-space:pre'); }
+      const bh = BR[n.id]; if (bh) { th.html = bh.h; dd.push('white-space:pre'); if (bh.ls != null) dd.push(`letter-spacing:${f2(bh.ls)}px`); }
+      if (hug && n.v) dd.push(`width:${px(n.w)}`);
+      if (n.v && parent && parent.lm && !n.abs) dd.push(`height:${px(n.h)}`);
+      if (hug && !n.segs[0].lh && n.segs.length === 1 && n.h < 60) dd.push(`line-height:${px(n.h)}`);
       return `<div class="t ${css.cls(dd.join(';'))}${hid}"${hug ? '' : ' data-wrap="1"'} data-id="${n.id}">${th.html}</div>`;
     }
     dd.push(...visual(n, topLevel && opts.secBg)); dd.push(...layoutDecl(n));
@@ -159,7 +162,7 @@ function gen(tree, tag, css, opts = {}) {
     }).join('');
     const kids = ovl + (n.ch || []).map(c => render(c, n, d + 1)).join('');
     const role = (n.n.startsWith("CTA / LINE") || n.n.startsWith("CTAButton")) ? ' data-role="cta"' : n.n === "FAQ item" ? ' data-faq data-auto' : n.n === "Answer" ? ' data-answer' : n.n === "Toggle" ? ' data-acc' : n.n.startsWith("Detail accordion") ? ' data-auto' : n.n === "Detail list" ? ' data-acclist' : '';
-    return `<div class="${css.cls(dd.join(';'))}${hid}" data-n="${esc(n.n)}"${role}>${kids}</div>`;
+    return `<div class="${css.cls(dd.join(';'))}${hid}" data-n="${esc(n.n)}" data-id="${n.id}"${role}>${kids}</div>`;
   }
   return { render };
 }
@@ -203,7 +206,7 @@ function buildPage(p) {
 <meta name="robots" content="noindex,nofollow">
 <title>${esc(p.title)}</title>
 <meta name="description" content="${esc(p.desc)}">
-<script>(function(){var d=document.documentElement;function f(){var w=window.innerWidth||d.clientWidth;var pc=w>=1280;d.setAttribute('data-view',pc?'pc':'m');d.style.setProperty('--z',pc?Math.min(1,w/1920):Math.min(w,560)/390)}f();window.addEventListener('resize',f)})()</script>
+<script>(function(){var d=document.documentElement;function f(){var w=window.innerWidth||d.clientWidth;var pc=w>=1280;d.setAttribute('data-view',pc?'pc':'m');d.style.setProperty('--z',pc?Math.min(w,2560)/1920:Math.min(w,560)/390)}f();window.addEventListener('resize',f)})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600&family=Noto+Serif+TC:wght@400&family=Playfair+Display:ital,wght@0,400;1,400&family=Tenor+Sans&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/base.css">

@@ -27,8 +27,8 @@ document.querySelectorAll('[data-faq]').forEach(function(item,i){
  q.addEventListener('click',tog);q.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}});
 });
 document.querySelectorAll('[data-acc]').forEach(function(t){
- var l=t.parentElement.querySelector('[data-acclist]');if(!l)return;var open=false;setH(l,false);glyph(t,false);
- t.setAttribute('role','button');t.setAttribute('tabindex','0');t.setAttribute('aria-expanded','false');
+ var l=t.parentElement.querySelector('[data-acclist]');if(!l)return;var open=true;setH(l,true);glyph(t,true);
+ t.setAttribute('role','button');t.setAttribute('tabindex','0');t.setAttribute('aria-expanded','true');
  function tog(){open=!open;setH(l,open);glyph(t,open);t.setAttribute('aria-expanded',open)}
  t.addEventListener('click',tog);t.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}});
 });
