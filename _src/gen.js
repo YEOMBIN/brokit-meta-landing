@@ -189,7 +189,16 @@ function buildTree(key, css) {
     return `<section class="sec ${bgDecl ? cls : ''}${sec.v ? '' : ' hidden-fig'}" data-sec="${esc(sec.n)}"><div class="zoom" style="width:${sec.w}px">${inner}</div></section>`;
   });
   const ov = ovls.length ? `<div class="ovl"><div class="zoom" style="width:${tree.w}px;height:0">${ovls.join('')}</div></div>` : '';
-  return { html: secs.join('\n') + ov, w: tree.w, h: tree.h };
+  let gnb = '';
+  const hero = tree.ch.find(n => n.n === 'Hero');
+  if (hero && isPC) {
+    const hd = (hero.ch || []).find(c => c.n === 'Header / Nav');
+    if (hd) gnb = `<header class="gnb gnb-pc" style="--gh:${hd.h};--gs:72;--gd:-14" aria-label="상단 메뉴"><div class="zoom" style="width:${tree.w}px">${g.render({ ...hd, abs: 0 }, { lm: 'V' }, 1, true)}</div></header>`;
+  } else if (hero) {
+    const lg = (hero.ch || []).find(c => c.n === 'Logo / BROKIT');
+    if (lg) { const cy = lg.x[5] + lg.h / 2, gh = Math.round(cy * 2); gnb = `<header class="gnb gnb-m" style="--gh:${gh};--gs:52;--gd:${(26 - cy).toFixed(1)}" aria-label="상단 메뉴"><div class="zoom" style="width:${tree.w}px"><div style="position:relative;width:${tree.w}px;height:${gh}px"><div style="position:absolute;left:${lg.x[4]}px;top:${lg.x[5]}px">${g.render({ ...lg, abs: 0 }, { lm: 'V' }, 1, true)}</div></div></div></header>`; }
+  }
+  return { html: secs.join('\n') + ov, w: tree.w, h: tree.h, gnb };
 }
 let BR = {};
 let DETAIL_ROWS = '';
@@ -218,7 +227,7 @@ function buildPage(p) {
 <link rel="stylesheet" href="page.css">
 </head>
 <body>
-<header class="gnb" aria-label="상단 메뉴"><a class="gnb-logo" href="#top" aria-label="BROKIT 맨 위로"><i class="gl-pc" style="background-image:url(${logoPc})"></i><i class="gl-m" style="background-image:url(${logoM})"></i></a><div class="gnb-cta" data-role="cta"><span>LINE 상담하기</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div></header>
+${pc.gnb}${m.gnb}
 <div class="view v-pc">
 ${pc.html}
 </div>

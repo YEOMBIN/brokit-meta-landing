@@ -9,7 +9,7 @@ document.querySelectorAll('[data-role=cta]').forEach(function(el){
 // QR hover (desktop pointers only)
 var qr=document.querySelector('.qr');
 if(qr&&window.matchMedia('(hover:hover) and (pointer:fine)').matches){
- document.querySelectorAll('.v-pc [data-role=cta],.gnb-cta').forEach(function(el){
+ document.querySelectorAll('.v-pc [data-role=cta],.gnb-pc [data-role=cta]').forEach(function(el){
   el.addEventListener('mouseenter',function(){var r=el.getBoundingClientRect();var w=188,h=212;
    var x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8);var y=r.bottom+10;if(y+h>innerHeight)y=Math.max(8,r.top-h-10);
    qr.style.left=x+'px';qr.style.top=y+'px';qr.hidden=false});
@@ -45,11 +45,12 @@ addEventListener('scroll',stickyState,{passive:true});addEventListener('resize',
 // hero sticky offset: if hero is taller than the viewport, stick its bottom edge
 function heroTop(){document.querySelectorAll('.view>.sec[data-sec=Hero]').forEach(function(h){if(!h.offsetHeight)return;h.style.setProperty('--hero-top',Math.min(0,innerHeight-h.offsetHeight)+'px')})}
 heroTop();addEventListener('resize',heroTop);
-// fixed header: slides in after the first bit of scroll
-var gnb=document.querySelector('.gnb');
-if(gnb){var gl=gnb.querySelector('.gnb-logo');
- gl.addEventListener('click',function(e){e.preventDefault();var rm=matchMedia('(prefers-reduced-motion:reduce)').matches;scrollTo({top:0,behavior:rm?'auto':'smooth'})});
- function gs(){gnb.classList.toggle('on',scrollY>60)}addEventListener('scroll',gs,{passive:true});gs()}
+// single header: transparent over hero, solid after a little scroll
+var gnbs=Q2('.gnb');
+function Q2(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+if(gnbs.length){
+ gnbs.forEach(function(h){var lg=h.querySelector('[data-n="Logo / BROKIT"]');if(lg){lg.setAttribute('role','link');lg.setAttribute('aria-label','BROKIT 맨 위로');lg.addEventListener('click',function(){var rm=matchMedia('(prefers-reduced-motion:reduce)').matches;scrollTo({top:0,behavior:rm?'auto':'smooth'})})}});
+ function gs(){var on=scrollY>40;gnbs.forEach(function(h){h.classList.toggle('scrolled',on)})}addEventListener('scroll',gs,{passive:true});gs()}
 // TOP button
 var tt=document.querySelector('.totop');
 if(tt){

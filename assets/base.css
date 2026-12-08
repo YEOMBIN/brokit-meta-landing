@@ -73,17 +73,14 @@ html{--amp:1;--ease:cubic-bezier(.45,0,.2,1)}html[data-view=m]{--amp:.6}
 [data-sec="Final CTA"] [data-role=cta]{animation:glow 4.2s ease-in-out infinite}
 }
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(53,190,0,0)}50%{box-shadow:0 0 28px 4px rgba(53,190,0,.32)}}
-/* fixed top header */
-.gnb{position:fixed;top:0;left:0;right:0;z-index:70;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100% - 1170px)/2));background:rgba(255,250,247,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(68,38,41,.08);transform:translateY(-100%);opacity:0;visibility:hidden;transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .55s cubic-bezier(.4,0,.2,1),visibility 0s linear .55s}
-.gnb.on{transform:none;opacity:1;visibility:visible;transition-delay:0s}
-.gnb-logo{display:block}
-.gnb-logo i{display:block;background:center/100% 100% no-repeat}
-.gl-pc{width:115px;height:28px}.gl-m{display:none!important}
-.gnb-cta{position:relative;display:flex;align-items:center;gap:8px;height:42px;padding:0 22px;border-radius:999px;background:linear-gradient(#35be00,#2aa500);color:#fff;font:700 15px/1 'Noto Sans KR',sans-serif;letter-spacing:-.02em}
-html[data-view=m] .gnb{height:52px;justify-content:center;padding:0}
-html[data-view=m] .gl-pc{display:none}html[data-view=m] .gl-m{display:block!important;width:96px;height:23px}
-html[data-view=m] .gnb-cta{display:none}
-
+/* single top header: the design's own Header/Nav, fixed; transparent on the hero, solid once scrolled */
+.v-pc [data-sec=Hero] [data-n="Header / Nav"],.v-m [data-sec=Hero] [data-n="Logo / BROKIT"]{visibility:hidden}
+.gnb{position:fixed;top:0;left:0;right:0;z-index:70;overflow:hidden;pointer-events:none;height:calc(var(--gh)*1px*var(--z));border-bottom:1px solid transparent;background:rgba(255,250,247,0);transition:height .5s cubic-bezier(.45,0,.2,1),background-color .5s cubic-bezier(.45,0,.2,1),border-color .5s cubic-bezier(.45,0,.2,1)}
+.gnb .zoom{transition:translate .5s cubic-bezier(.45,0,.2,1)}
+.gnb.scrolled{height:calc(var(--gs)*1px*var(--z));background:rgba(255,250,247,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom-color:rgba(68,38,41,.08)}
+.gnb.scrolled .zoom{translate:0 calc(var(--gd)*1px)}
+.gnb [data-role=cta],.gnb [data-n="Logo / BROKIT"]{pointer-events:auto;cursor:pointer}
+.gnb-m{display:none}html[data-view=m] .gnb-pc{display:none}html[data-view=m] .gnb-m{display:block}
 /* mobile artist detail list (content mirrors PC Detail list) */
 .dl{padding:4px 0 8px}
 .dl-row{padding:14px 0;border-top:1px solid rgba(255,250,247,.14)}
@@ -93,3 +90,10 @@ html[data-view=m] [data-sec="Final CTA"] [data-role=cta]{animation-name:glow-m}
 @keyframes glow-m{0%,100%{box-shadow:0 0 0 0 rgba(53,190,0,0)}50%{box-shadow:0 0 16px 2px rgba(53,190,0,.3)}}
 /* hide sub-pixel seams between zoomed sections */
 .view>.sec+.sec{margin-top:-1px}
+/* hover feedback borrowed from the Lara Fit landing: .3–.6s ease-in-out, subtle */
+@media (hover:hover){
+[data-n^="Photo "]>[data-n="Image"],[data-n="Cart main"],[data-n^="Cart sub "]{transition:scale .6s ease-in-out}
+[data-n^="Photo "]:hover>[data-n="Image"]{scale:1.03}
+[data-faq]>div:first-child{transition:opacity .3s ease-in-out}
+[data-faq]>div:first-child:hover{opacity:.72}
+}
