@@ -71,9 +71,8 @@ function build(){
 function hero(){
  if(heroDone)return;heroDone=true;
  S(/^Hero$/).forEach(function(h){
-  var a=N('Hero image (arch)',h).concat(N('Arch image',h)).filter(vis).slice(0,1);
-  a.forEach(function(el){el.classList.add('ld','ld-img')});
-  var tx=Q('.t',h).filter(function(t){return vis(t)&&!t.closest('[data-n="Header"],[data-n="Nav"],[data-role=cta]')});
+  var a=[]; /* no entrance motion on the shape/portrait behind the hero text */
+  var tx=Q('.t',h).filter(function(t){return vis(t)&&!t.closest('[data-n="Header"],[data-n="Nav"],[data-role=cta],.ovl,[data-n="Brand EN"]')});
   tx.forEach(function(t,i){t.classList.add('ld','ld-tx');t.style.setProperty('--ld',(300+Math.min(i*110,550))+'ms')});
   var all=a.concat(tx);
   requestAnimationFrame(function(){requestAnimationFrame(function(){all.forEach(function(e){e.classList.add('in')})})});

@@ -83,6 +83,7 @@ html{--amp:1;--ease:cubic-bezier(.45,0,.2,1)}html[data-view=m]{--amp:.6}
 @keyframes glow{0%,100%{box-shadow:var(--glass),0 0 0 0 rgba(6,190,80,0)}50%{box-shadow:var(--glass),0 0 28px 4px rgba(6,190,80,.32)}}
 /* single top header: the design's own Header/Nav, fixed; transparent on the hero, solid once scrolled */
 .v-pc [data-sec=Hero] [data-n="Header / Nav"],.v-m [data-sec=Hero] [data-n="Logo / BROKIT"]{visibility:hidden}
+.v-pc [data-sec=Hero] [data-n="Header / Nav"] [data-n="Logo / BROKIT"]{visibility:visible}
 .gnb{position:fixed;top:0;left:0;right:0;z-index:70;overflow:hidden;pointer-events:none;height:calc(var(--gh)*1px*var(--z));border-bottom:1px solid transparent;background:rgba(255,250,247,0);transition:height .5s cubic-bezier(.45,0,.2,1),background-color .5s cubic-bezier(.45,0,.2,1),border-color .5s cubic-bezier(.45,0,.2,1)}
 .gnb .zoom{transition:translate .5s cubic-bezier(.45,0,.2,1)}
 .gnb.scrolled{height:calc(var(--gs)*1px*var(--z));background:rgba(255,250,247,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom-color:rgba(68,38,41,.08)}
