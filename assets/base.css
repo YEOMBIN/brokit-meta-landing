@@ -29,7 +29,7 @@ html[data-view=m] .biz-m{display:block}
 
 /* CTA motion + color change */
 [data-role=cta]{cursor:pointer;-webkit-tap-highlight-color:transparent;isolation:isolate;transition:transform .45s cubic-bezier(.4,0,.2,1),filter .45s cubic-bezier(.4,0,.2,1)}
-[data-role=cta]::before{content:'';position:absolute;inset:0;border-radius:inherit;background:#1c7300;opacity:0;transition:opacity .45s cubic-bezier(.4,0,.2,1);pointer-events:none;z-index:0}
+[data-role=cta]::before{content:'';position:absolute;inset:0;border-radius:inherit;background:#2b5a31;opacity:0;transition:opacity .45s cubic-bezier(.4,0,.2,1);pointer-events:none;z-index:0}
 [data-role=cta]>*{z-index:1}
 [data-role=cta] [data-n='icon / arrow'],[data-role=cta] [data-n='icon / chat (LINE 공식 에셋 교체)']{transition:transform .45s cubic-bezier(.4,0,.2,1)}
 @media (hover:hover){
@@ -39,7 +39,7 @@ html[data-view=m] .biz-m{display:block}
 }
 [data-role=cta]:active{transform:translateY(0) scale(.97);filter:none;transition-duration:.12s}
 [data-role=cta]:active::before{opacity:.48;transition-duration:.12s}
-[data-role=cta]:focus-visible{outline:2px solid #fffaf7;outline-offset:3px;box-shadow:0 0 0 5px rgba(53,190,0,.55)}
+[data-role=cta]:focus-visible{outline:2px solid #fffaf7;outline-offset:3px;box-shadow:0 0 0 5px rgba(90,148,96,.55)}
 
 /* TOP button */
 .totop{position:fixed;right:24px;bottom:24px;z-index:60;width:56px;height:56px;border-radius:50%;border:1px solid rgba(255,250,247,.35);background:#442629;color:#fffaf7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 10px/1 'Noto Sans KR',sans-serif;letter-spacing:.06em;cursor:pointer;box-shadow:0 8px 24px rgba(40,20,22,.28);opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .45s cubic-bezier(.4,0,.2,1),transform .45s cubic-bezier(.4,0,.2,1),visibility 0s linear .45s,background-color .45s cubic-bezier(.4,0,.2,1),bottom .45s cubic-bezier(.4,0,.2,1)}
@@ -79,7 +79,7 @@ html{--amp:1;--ease:cubic-bezier(.45,0,.2,1)}html[data-view=m]{--amp:.6}
 @media (prefers-reduced-motion:no-preference){
 [data-sec="Final CTA"] [data-role=cta]{animation:glow 4.2s ease-in-out infinite}
 }
-@keyframes glow{0%,100%{box-shadow:var(--glass),0 0 0 0 rgba(53,190,0,0)}50%{box-shadow:var(--glass),0 0 28px 4px rgba(53,190,0,.32)}}
+@keyframes glow{0%,100%{box-shadow:var(--glass),0 0 0 0 rgba(90,148,96,0)}50%{box-shadow:var(--glass),0 0 28px 4px rgba(90,148,96,.32)}}
 /* single top header: the design's own Header/Nav, fixed; transparent on the hero, solid once scrolled */
 .v-pc [data-sec=Hero] [data-n="Header / Nav"],.v-m [data-sec=Hero] [data-n="Logo / BROKIT"]{visibility:hidden}
 .gnb{position:fixed;top:0;left:0;right:0;z-index:70;overflow:hidden;pointer-events:none;height:calc(var(--gh)*1px*var(--z));border-bottom:1px solid transparent;background:rgba(255,250,247,0);transition:height .5s cubic-bezier(.45,0,.2,1),background-color .5s cubic-bezier(.45,0,.2,1),border-color .5s cubic-bezier(.45,0,.2,1)}
@@ -94,7 +94,7 @@ html{--amp:1;--ease:cubic-bezier(.45,0,.2,1)}html[data-view=m]{--amp:.6}
 .dl-row b{display:block;font:500 11px/1 'Noto Sans KR',sans-serif;letter-spacing:.1em;color:#ffc9c3;margin-bottom:8px}
 .dl-row p{font:400 13px/1.65 'Noto Sans KR',sans-serif;letter-spacing:-.02em;color:#fffaf7;opacity:.88}
 html[data-view=m] [data-sec="Final CTA"] [data-role=cta]{animation-name:glow-m}
-@keyframes glow-m{0%,100%{box-shadow:var(--glass),0 0 0 0 rgba(53,190,0,0)}50%{box-shadow:var(--glass),0 0 16px 2px rgba(53,190,0,.3)}}
+@keyframes glow-m{0%,100%{box-shadow:var(--glass),0 0 0 0 rgba(90,148,96,0)}50%{box-shadow:var(--glass),0 0 16px 2px rgba(90,148,96,.3)}}
 /* hide sub-pixel seams between zoomed sections */
 .view>.sec+.sec{margin-top:-1px}
 /* hover feedback borrowed from the Lara Fit landing: .3–.6s ease-in-out, subtle */
@@ -115,11 +115,11 @@ html[data-view=m] [data-sec="Final CTA"] [data-role=cta]{animation-name:glow-m}
 [data-n^="Button / "][role=link] .t{font-family:'Tenor Sans',sans-serif!important;font-weight:400!important}
 
 /* CTA glass: same LINE green, with a glossy top highlight, bevelled rim and soft depth so the button reads as a raised 3D glass pill */
-html{--glass:inset 0 2px 0 rgba(255,255,255,.9),inset 0 0 0 1.5px rgba(255,255,255,.38),inset 0 12px 16px -8px rgba(255,255,255,.45),inset 0 -7px 12px rgba(0,85,0,.42),0 14px 24px -8px rgba(28,115,0,.65),0 4px 8px rgba(0,40,0,.22)}
+html{--glass:inset 0 0 0 1px rgba(255,255,255,.55),inset 2px 3px 7px rgba(255,255,255,.5),inset -2px -5px 9px rgba(24,58,34,.42),inset 0 -13px 15px -10px rgba(255,255,255,.42),0 11px 18px -7px rgba(38,84,46,.55),5px 9px 14px -8px rgba(30,60,36,.38)}
 html [data-role=cta]{box-shadow:var(--glass)}
-html [data-role=cta]::after{content:'';position:absolute;left:4%;right:4%;top:3%;height:50%;border-radius:999px 999px 60% 60%/999px 999px 100% 100%;background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.1) 85%,rgba(255,255,255,0));pointer-events:none;z-index:2}
-@media (hover:hover){html [data-role=cta]:hover{box-shadow:var(--glass),0 10px 22px -6px rgba(28,115,0,.5)}}
-html [data-role=cta]:active{box-shadow:inset 0 2px 6px rgba(0,60,0,.45),inset 0 0 0 1px rgba(255,255,255,.18),0 1px 2px rgba(0,40,0,.2)}
+html [data-role=cta]::after{content:'';position:absolute;inset:2px;border-radius:inherit;background:radial-gradient(85% 75% at 26% 6%,rgba(255,255,255,.72),rgba(255,255,255,0) 62%),linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.03) 55%,rgba(255,255,255,.16));pointer-events:none;z-index:0}
+@media (hover:hover){html [data-role=cta]:hover{box-shadow:var(--glass),0 10px 22px -6px rgba(38,84,46,.5)}}
+html [data-role=cta]:active{box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),inset 0 3px 8px rgba(24,58,34,.5),0 1px 3px rgba(30,60,36,.3)}
 
 /* map buttons: equal-width pair, label centred in its box */
 [data-n="Map buttons"]>[data-n^="Button / "]{box-sizing:border-box;justify-content:center;align-items:center;text-align:center}
