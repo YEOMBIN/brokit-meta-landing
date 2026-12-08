@@ -33,14 +33,23 @@ document.querySelectorAll('[data-acc]').forEach(function(t){
  t.addEventListener('click',tog);t.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}});
 });
 window.addEventListener('resize',function(){document.querySelectorAll('[data-answer],[data-acclist]').forEach(function(b){if(b.style.maxHeight!=='0px')b.style.maxHeight=b.scrollHeight+'px'})});
+// mobile: show sticky CTA only after hero CTA leaves the screen
+var stk=document.querySelector('.sticky');
+function heroCta(){var l=document.querySelectorAll('.v-m [data-role=cta]');for(var i=0;i<l.length;i++){if(!l[i].closest('.sticky'))return l[i]}return null}
+function stickyState(){
+ if(!stk)return;var m=document.documentElement.dataset.view==='m';var h=heroCta();
+ var away=m&&h?h.getBoundingClientRect().bottom>0:false;
+ if(stk.classList.contains('away')!==away){stk.classList.toggle('away',away);if(window.__tt)window.__tt()}
+}
+addEventListener('scroll',stickyState,{passive:true});addEventListener('resize',stickyState);stickyState();
 // TOP button
 var tt=document.querySelector('.totop');
 if(tt){
  var st=document.querySelector('.sticky');
- function place(){var h=0;if(st&&document.documentElement.dataset.view==='m'){h=st.getBoundingClientRect().height}tt.style.bottom=(h+16)+'px'}
+ function place(){var h=0;if(st&&document.documentElement.dataset.view==='m'&&!st.classList.contains('away')){h=st.offsetHeight*(parseFloat(getComputedStyle(st).zoom)||1)||st.getBoundingClientRect().height}tt.style.bottom=(h+16)+'px'}
  function vis(){tt.classList.toggle('on',window.scrollY>innerHeight*0.8)}
  tt.addEventListener('click',function(){var rm=window.matchMedia('(prefers-reduced-motion:reduce)').matches;window.scrollTo({top:0,behavior:rm?'auto':'smooth'})});
- window.addEventListener('scroll',vis,{passive:true});window.addEventListener('resize',function(){place();vis()});place();vis();
+ window.__tt=place;window.addEventListener('scroll',vis,{passive:true});window.addEventListener('resize',function(){place();vis()});place();vis();
 }
 // scroll reveal (text + images)
 (function(){
