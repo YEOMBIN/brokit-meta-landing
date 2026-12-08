@@ -60,6 +60,7 @@ html[data-view=m] .totop{transition-property:opacity,transform,visibility,backgr
 .view>.sec[data-sec=Hero]{position:sticky;top:var(--hero-top,0px);z-index:0}
 .view>.sec:not([data-sec=Hero]){z-index:2}
 .sec>.ovl{z-index:1}
+[data-sec=Hero] [data-n="Hero text"]{position:relative;z-index:2}
 
 /* ===== motion (assets/motion.js): one easing, one duration family ===== */
 html{--amp:1;--ease:cubic-bezier(.45,0,.2,1)}html[data-view=m]{--amp:.6}
