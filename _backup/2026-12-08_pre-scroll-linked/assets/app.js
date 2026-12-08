@@ -1,0 +1,71 @@
+(function(){
+var URL_=window.BROKIT_LINE_URL;
+function go(){window.open(URL_,'_blank','noopener')}
+document.querySelectorAll('[data-role=cta]').forEach(function(el){
+ el.setAttribute('role','link');el.setAttribute('tabindex','0');
+ el.addEventListener('click',go);
+ el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+});
+// map buttons (Google / Naver), same links as the main BROKIT site
+(function(){var M=window.BROKIT_MAP_URLS||{};
+ document.querySelectorAll('[data-n^="Button / "]').forEach(function(el){
+  var t=(el.textContent||'').trim().toUpperCase(),k=t.indexOf('GOOGLE')===0?'GOOGLE':t.indexOf('NAVER')===0?'NAVER':null;if(!k||!M[k])return;
+  el.setAttribute('role','link');el.setAttribute('tabindex','0');el.setAttribute('aria-label',(k==='GOOGLE'?'Google 지도':'네이버 지도')+'에서 열기');el.style.cursor='pointer';
+  function open(){window.open(M[k],'_blank','noopener')}
+  el.addEventListener('click',open);el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+ })})();
+// QR hover (desktop pointers only)
+var qr=document.querySelector('.qr');
+if(qr&&window.matchMedia('(hover:hover) and (pointer:fine)').matches){
+ document.querySelectorAll('.v-pc [data-role=cta],.gnb-pc [data-role=cta]').forEach(function(el){
+  el.addEventListener('mouseenter',function(){var r=el.getBoundingClientRect();var w=188,h=212;
+   var x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8);var y=r.bottom+10;if(y+h>innerHeight)y=Math.max(8,r.top-h-10);
+   qr.style.left=x+'px';qr.style.top=y+'px';qr.hidden=false});
+  el.addEventListener('mouseleave',function(){qr.hidden=true});
+ });
+}
+// accordions
+function setH(box,open){box.classList.toggle('shut',!open);box.style.maxHeight=open?box.scrollHeight+'px':'0px';box.style.opacity=open?1:0}
+function glyph(root,open){var t=root.querySelectorAll('.t,.t span');for(var i=0;i<t.length;i++){var s=t[i].textContent.trim();if(s==='+'||s==='−'){t[i].textContent=open?'−':'+'}}}
+document.querySelectorAll('[data-faq]').forEach(function(item,i){
+ var a=item.querySelector('[data-answer]');if(!a)return;var q=item.firstElementChild;
+ var open=i%5===0;setH(a,open);glyph(q,open);
+ q.setAttribute('role','button');q.setAttribute('tabindex','0');q.setAttribute('aria-expanded',open);
+ function tog(){open=!open;setH(a,open);glyph(q,open);q.setAttribute('aria-expanded',open)}
+ q.addEventListener('click',tog);q.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}});
+});
+document.querySelectorAll('[data-acc]').forEach(function(t){
+ var l=t.parentElement.querySelector('[data-acclist]');if(!l)return;var open=false;setH(l,open);glyph(t,open);
+ t.setAttribute('role','button');t.setAttribute('tabindex','0');t.setAttribute('aria-expanded',open);
+ function tog(){open=!open;setH(l,open);glyph(t,open);t.setAttribute('aria-expanded',open)}
+ t.addEventListener('click',tog);t.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}});
+});
+window.addEventListener('resize',function(){document.querySelectorAll('[data-answer],[data-acclist]').forEach(function(b){if(b.style.maxHeight!=='0px')b.style.maxHeight=b.scrollHeight+'px'})});
+// mobile: show sticky CTA only after hero CTA leaves the screen
+var stk=document.querySelector('.sticky');
+function heroCta(){var l=document.querySelectorAll('.v-m [data-role=cta]');for(var i=0;i<l.length;i++){if(!l[i].closest('.sticky'))return l[i]}return null}
+function stickyState(){
+ if(!stk)return;var m=document.documentElement.dataset.view==='m';var h=heroCta();
+ var away=m&&h?h.getBoundingClientRect().bottom>0:false;
+ if(stk.classList.contains('away')!==away){stk.classList.toggle('away',away);if(window.__tt)window.__tt()}
+}
+addEventListener('scroll',stickyState,{passive:true});addEventListener('resize',stickyState);stickyState();
+// hero sticky offset: if hero is taller than the viewport, stick its bottom edge
+function heroTop(){document.querySelectorAll('.view>.sec[data-sec=Hero]').forEach(function(h){if(!h.offsetHeight)return;h.style.setProperty('--hero-top',Math.min(0,innerHeight-h.offsetHeight)+'px')})}
+heroTop();addEventListener('resize',heroTop);
+// single header: transparent over hero, solid after a little scroll
+var gnbs=Q2('.gnb');
+function Q2(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+if(gnbs.length){
+ gnbs.forEach(function(h){var lg=h.querySelector('[data-n="Logo / BROKIT"]');if(lg){lg.setAttribute('role','link');lg.setAttribute('aria-label','BROKIT 맨 위로');lg.addEventListener('click',function(){var rm=matchMedia('(prefers-reduced-motion:reduce)').matches;scrollTo({top:0,behavior:rm?'auto':'smooth'})})}});
+ function gs(){var on=scrollY>40;gnbs.forEach(function(h){h.classList.toggle('scrolled',on)})}addEventListener('scroll',gs,{passive:true});gs()}
+// TOP button
+var tt=document.querySelector('.totop');
+if(tt){
+ var st=document.querySelector('.sticky');
+ function place(){var h=0;if(st&&document.documentElement.dataset.view==='m'&&!st.classList.contains('away')){h=st.offsetHeight*(parseFloat(getComputedStyle(st).zoom)||1)||st.getBoundingClientRect().height}tt.style.bottom=(h+16)+'px'}
+ function vis(){tt.classList.toggle('on',window.scrollY>innerHeight*0.8)}
+ tt.addEventListener('click',function(){var rm=window.matchMedia('(prefers-reduced-motion:reduce)').matches;window.scrollTo({top:0,behavior:rm?'auto':'smooth'})});
+ window.__tt=place;window.addEventListener('scroll',vis,{passive:true});window.addEventListener('resize',function(){place();vis()});place();vis();
+}
+})();
