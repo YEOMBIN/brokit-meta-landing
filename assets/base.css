@@ -34,7 +34,7 @@ html[data-view=m] .biz-m{display:block}
 [data-role=cta] [data-n='icon / arrow'],[data-role=cta] [data-n='icon / chat (LINE 공식 에셋 교체)']{transition:transform .45s cubic-bezier(.4,0,.2,1)}
 @media (hover:hover){
  [data-role=cta]:hover{transform:translateY(-2px)}
- [data-role=cta]:hover::before{opacity:.28}
+ [data-role=cta]:hover::before{opacity:.5}
  [data-role=cta]:hover [data-n='icon / arrow']{transform:translateX(4px)}
 }
 [data-role=cta]:active{transform:translateY(0) scale(.97);filter:none;transition-duration:.12s}
@@ -45,7 +45,7 @@ html[data-view=m] .biz-m{display:block}
 .totop{position:fixed;right:24px;bottom:24px;z-index:60;width:56px;height:56px;border-radius:50%;border:1px solid rgba(255,250,247,.35);background:#442629;color:#fffaf7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 10px/1 'Noto Sans KR',sans-serif;letter-spacing:.06em;cursor:pointer;box-shadow:0 8px 24px rgba(40,20,22,.28);opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .45s cubic-bezier(.4,0,.2,1),transform .45s cubic-bezier(.4,0,.2,1),visibility 0s linear .45s,background-color .45s cubic-bezier(.4,0,.2,1),bottom .45s cubic-bezier(.4,0,.2,1)}
 .totop.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 .totop svg{transition:transform .45s cubic-bezier(.4,0,.2,1)}
-@media (hover:hover){.totop:hover{background:#5a3438}.totop:hover svg{transform:translateY(-3px)}}
+@media (hover:hover){.totop:hover{background:#fffaf7;color:#442629;border-color:#fffaf7}.totop:hover svg{transform:translateY(-3px)}}
 .totop:active{transform:scale(.95);transition-duration:.12s}
 .totop:focus-visible{outline:2px solid #fffaf7;outline-offset:3px;box-shadow:0 0 0 5px rgba(68,38,41,.55)}
 html[data-view=m] .totop{right:16px;width:48px;height:48px}
@@ -104,8 +104,9 @@ html[data-view=m] [data-sec="Final CTA"] [data-role=cta]{animation-name:glow-m}
 [data-faq]>div:first-child{transition:opacity .3s ease-in-out}
 [data-faq]>div:first-child:hover{opacity:.72}
 }
-[data-n^="Button / "][role=link]{transition:opacity .3s ease-in-out}
-@media (hover:hover){[data-n^="Button / "][role=link]:hover{opacity:.78}}
+[data-n^="Button / "][role=link]{transition:background-color .35s ease-in-out,border-color .35s ease-in-out}
+[data-n^="Button / "][role=link] .t{transition:color .35s ease-in-out}
+@media (hover:hover){[data-n^="Button / "][role=link]:hover{background-color:#fff;border-color:#fff}[data-n^="Button / "][role=link]:hover .t{color:#442629!important}}
 /* detail toggle: let the +/- glyph show fully even if the font is wider than the design box */
 [data-n="Toggle"]{overflow:visible!important;width:max-content!important}
 [data-n="Toggle"] .t{width:max-content!important}
@@ -119,3 +120,8 @@ html [data-role=cta]{box-shadow:var(--glass)}
 html [data-role=cta]::after{content:'';position:absolute;left:4%;right:4%;top:3%;height:46%;border-radius:999px 999px 60% 60%/999px 999px 100% 100%;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.03));pointer-events:none;z-index:2}
 @media (hover:hover){html [data-role=cta]:hover{box-shadow:var(--glass),0 10px 22px -6px rgba(28,115,0,.5)}}
 html [data-role=cta]:active{box-shadow:inset 0 2px 6px rgba(0,60,0,.45),inset 0 0 0 1px rgba(255,255,255,.18),0 1px 2px rgba(0,40,0,.2)}
+
+/* map buttons: equal-width pair, label centred in its box */
+[data-n="Map buttons"]>[data-n^="Button / "]{box-sizing:border-box;justify-content:center;align-items:center;text-align:center}
+.v-pc [data-n="Map buttons"]>[data-n^="Button / "]{flex:1 1 0;min-width:0}
+[data-n="Map buttons"] [data-n^="Button / "] .t,[data-n^="Button / "] .t{width:auto!important;height:auto!important;text-align:center!important;line-height:20px;display:block}
