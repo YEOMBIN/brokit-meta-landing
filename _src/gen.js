@@ -224,6 +224,7 @@ ${m.html}
 <div class="qr" hidden><img src="../img/line-qr.png" alt="LINE QR" width="160" height="160"><p>LINE 친구 추가 QR</p></div>
 <script src="../assets/config.js"></script>
 <script src="../assets/app.js"></script>
+<script src="../assets/motion.js"></script>
 </body>
 </html>`;
   fs.writeFileSync(path.join(ROOT, p.dir, 'index.html'), html);
