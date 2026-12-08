@@ -27,13 +27,46 @@ if(qr&&window.matchMedia('(hover:hover) and (pointer:fine)').matches){
 // accordions
 function setH(box,open){box.classList.toggle('shut',!open);box.style.maxHeight=open?box.scrollHeight+'px':'0px';box.style.opacity=open?1:0}
 function glyph(root,open){var t=root.querySelectorAll('.t,.t span');for(var i=0;i<t.length;i++){var s=t[i].textContent.trim();if(s==='+'||s==='−'){t[i].textContent=open?'−':'+'}}}
-document.querySelectorAll('[data-faq]').forEach(function(item,i){
- var a=item.querySelector('[data-answer]');if(!a)return;var q=item.firstElementChild;
- var open=Array.prototype.indexOf.call(item.parentElement.children,item)===0;setH(a,open);glyph(q,open);
- q.setAttribute('role','button');q.setAttribute('tabindex','0');q.setAttribute('aria-expanded',open);
- function tog(){open=!open;setH(a,open);glyph(q,open);q.setAttribute('aria-expanded',open)}
- q.addEventListener('click',tog);q.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}});
-});
+/* FAQ: single accordion (one answer open at a time) + auto-centre scroll, chevron rotation, fade/slide answer */
+(function(){
+ var de=document.documentElement,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ var items=[].slice.call(document.querySelectorAll('[data-faq]')).filter(function(i){return i.querySelector('[data-answer]')});
+ var groups=new Map(),timer=0,tw=null;
+ items.forEach(function(it){var p=it.parentElement;if(!groups.has(p))groups.set(p,[]);groups.get(p).push(it)});
+ function stopTween(){if(tw){cancelAnimationFrame(tw.id);tw=null}}
+ ['wheel','touchstart','mousedown','keydown'].forEach(function(e){addEventListener(e,stopTween,{passive:true})});
+ function setOpen(it,open){var a=it.querySelector('[data-answer]'),q=it.firstElementChild;it._open=open;setH(a,open);it.classList.toggle('faq-open',open);q.setAttribute('aria-expanded',open)}
+ function topInset(){var b=0;[].forEach.call(document.querySelectorAll('.gnb'),function(h){var cs=getComputedStyle(h);if(cs.display==='none'||cs.visibility==='hidden')return;var r=h.getBoundingClientRect();if(r.height>0)b=Math.max(b,r.bottom)});return Math.max(0,b)}
+ function botInset(){var s=document.querySelector('.sticky');if(!s||s.classList.contains('away'))return 0;var r=s.getBoundingClientRect(),cs=getComputedStyle(s);return(cs.display!=='none'&&r.height>0&&r.top<innerHeight)?Math.max(0,innerHeight-r.top):0}
+ function tween(from,to){
+  if(rm){scrollTo({top:to,behavior:'instant'});return}
+  var d=Math.min(900,Math.max(420,Math.abs(to-from)*.8)),t0=performance.now();tw={id:0};
+  (function step(n){if(!tw)return;var p=Math.min(1,(n-t0)/d),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+   scrollTo({top:from+(to-from)*e,behavior:'instant'});if(p<1)tw.id=requestAnimationFrame(step);else tw=null})(t0)
+ }
+ function center(it){
+  var r=it.getBoundingClientRect(),t=topInset(),b=innerHeight-botInset(),avail=b-t,h=r.height,y0=scrollY,delta;
+  if(h>avail-32)delta=r.top-(t+16);            /* taller than the screen: question sits at the top */
+  else delta=r.top-(t+(avail-h)/2);            /* otherwise question + answer centred between header and bottom */
+  if(Math.abs(delta)<40)return;                /* already well placed */
+  var dest=Math.max(0,Math.min(de.scrollHeight-innerHeight,y0+delta));
+  if(Math.abs(dest-y0)<2)return;tween(y0,dest)
+ }
+ function tog(it){
+  var was=it._open;stopTween();clearTimeout(timer);
+  (groups.get(it.parentElement)||[]).forEach(function(o){if(o!==it&&o._open)setOpen(o,false)});
+  setOpen(it,!was);
+  if(!was)timer=setTimeout(function(){center(it)},rm?30:420)   /* after both height transitions settled */
+ }
+ items.forEach(function(it){
+  var q=it.firstElementChild,g=q.lastElementChild;
+  if(g&&/^[+−-]$/.test(g.textContent.trim())){g.innerHTML='<svg class="faq-chev" viewBox="0 0 14 14" width="14" height="14" fill="none" aria-hidden="true"><path d="M2.5 5 7 9.5 11.5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
+  var first=groups.get(it.parentElement)[0]===it;setOpen(it,first);
+  q.setAttribute('role','button');q.setAttribute('tabindex','0');
+  q.addEventListener('click',function(){tog(it)});
+  q.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(it)}})
+ })
+})();
 document.querySelectorAll('[data-acc]').forEach(function(t){
  var l=t.parentElement.querySelector('[data-acclist]');if(!l)return;var open=false;setH(l,open);glyph(t,open);
  t.setAttribute('role','button');t.setAttribute('tabindex','0');t.setAttribute('aria-expanded',open);
@@ -104,7 +137,7 @@ document.querySelectorAll('.view [data-role=cta]').forEach(function(c){for(var p
     if(!ar.classList.contains('cta-arrows')){
      var p0=ar.querySelector('path'),col=(p0&&p0.getAttribute('stroke'))||'#FFFAF7';
      ar.setAttribute('class','cta-arrows');ar.setAttribute('viewBox','0 0 15 13');
-     ar.innerHTML=[0,4,8].map(function(x,i){return '<path class="cx cx'+i+'" d="M'+(x+1.5)+' 2L'+(x+5.5)+' 6.5L'+(x+1.5)+' 11" stroke="'+col+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'}).join('')
+     ar.innerHTML=[0,4.3,8.6].map(function(x,i){return '<path class="cx cx'+i+'" d="M'+(x+1.5)+' 2L'+(x+5.5)+' 6.5L'+(x+1.5)+' 11" stroke="'+col+'" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'}).join('')
     }
    }else if(!c.querySelector('.cta-glyph')){
     var w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT,null),n,hit=null;
