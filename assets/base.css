@@ -99,3 +99,9 @@ html[data-view=m] [data-sec="Final CTA"] [data-role=cta]{animation-name:glow-m}
 }
 [data-n^="Button / "][role=link]{transition:opacity .3s ease-in-out}
 @media (hover:hover){[data-n^="Button / "][role=link]:hover{opacity:.78}}
+/* detail toggle: let the +/- glyph show fully even if the font is wider than the design box */
+[data-n="Toggle"]{overflow:visible!important;width:max-content!important}
+[data-n="Toggle"] .t{width:max-content!important}
+
+/* map buttons: Tenor Sans */
+[data-n^="Button / "][role=link] .t{font-family:'Tenor Sans',sans-serif!important;font-weight:400!important}

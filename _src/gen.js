@@ -198,7 +198,9 @@ function buildTree(key, css) {
     const lg = (hero.ch || []).find(c => c.n === 'Logo / BROKIT');
     if (lg) { const cy = lg.x[5] + lg.h / 2, gh = Math.round(cy * 2); gnb = `<header class="gnb gnb-m" style="--gh:${gh};--gs:52;--gd:${(26 - cy).toFixed(1)}" aria-label="상단 메뉴"><div class="zoom" style="width:${tree.w}px"><div style="position:relative;width:${tree.w}px;height:${gh}px"><div style="position:absolute;left:${lg.x[4]}px;top:${lg.x[5]}px">${g.render({ ...lg, abs: 0 }, { lm: 'V' }, 1, true)}</div></div></div></header>`; }
   }
-  return { html: secs.join('\n') + ov, w: tree.w, h: tree.h, gnb };
+  const hi = secs.findIndex(s => s.includes('data-sec="Hero"'));
+  if (ov && hi >= 0) secs[hi] = secs[hi].replace(/<\/section>$/, ov + '</section>');
+  return { html: secs.join('\n') + (ov && hi < 0 ? ov : ''), w: tree.w, h: tree.h, gnb };
 }
 let BR = {};
 let DETAIL_ROWS = '';
