@@ -128,3 +128,17 @@ html[data-view=pc] .gnb-pc [data-role=cta]{opacity:0;visibility:hidden;pointer-e
 html[data-view=pc].cta-on .gnb-pc [data-role=cta]{opacity:1;visibility:visible;pointer-events:auto;translate:0 0;transition:opacity .3s cubic-bezier(.4,0,.2,1),translate .3s cubic-bezier(.4,0,.2,1),visibility 0s,transform .45s cubic-bezier(.4,0,.2,1),filter .45s cubic-bezier(.4,0,.2,1)}
 html.cta-init .gnb-pc [data-role=cta]{transition:none!important}
 @media (prefers-reduced-motion:reduce){html[data-view=pc] .gnb-pc [data-role=cta]{translate:0 0;transition:opacity .01s,visibility 0s}}
+/* CTA emphasis: light sweep (1.2s of a 4s cycle) + 3 chevrons lighting up left→right right behind it */
+.cta-sweep{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:1}
+.cta-sweep::before{content:'';position:absolute;top:-20%;bottom:-20%;left:-45%;width:34%;opacity:0;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.34) 50%,rgba(255,255,255,0) 100%);transform:translateX(0) skewX(-22deg)}
+.cta-glyph{display:inline-flex;vertical-align:baseline;pointer-events:none}
+.cta-glyph i{font-style:normal;display:inline-block}
+.cta-glyph i+i{margin-left:-.3em}
+.fx-on .cta-sweep::before{animation:ctasweep 4s linear infinite}
+.fx-on .cta-arrows .cx,.fx-on .cta-glyph i{animation:ctaarrow 4s ease-in-out infinite}
+.fx-on .cx0,.fx-on .cta-glyph i:nth-child(1){animation-delay:.15s}
+.fx-on .cx1,.fx-on .cta-glyph i:nth-child(2){animation-delay:.33s}
+.fx-on .cx2,.fx-on .cta-glyph i:nth-child(3){animation-delay:.51s}
+@keyframes ctasweep{0%{opacity:0;transform:translateX(0) skewX(-22deg);animation-timing-function:cubic-bezier(.4,0,.2,1)}4%{opacity:1}26%{opacity:1}30%,100%{opacity:0;transform:translateX(480%) skewX(-22deg)}}
+@keyframes ctaarrow{0%,24%,100%{opacity:.5;transform:translateX(0)}8%{opacity:1;transform:translateX(1.4px)}16%{opacity:.75;transform:translateX(.4px)}}
+@media (prefers-reduced-motion:reduce){.cta-sweep{display:none}.fx-on .cta-arrows .cx,.fx-on .cta-glyph i{animation:none}}

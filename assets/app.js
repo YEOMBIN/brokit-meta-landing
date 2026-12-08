@@ -96,3 +96,34 @@ document.querySelectorAll('.view [data-role=cta]').forEach(function(c){for(var p
  addEventListener('pageshow',function(){state=null;req()});
  if(window.ResizeObserver)new ResizeObserver(req).observe(document.body);
 })();
+/* CTA emphasis (shared component): light sweep + 3-chevron arrow flow on every in-content LINE CTA (not the header). Runs only while the button is on screen. */
+(function(){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ var list=[].slice.call(document.querySelectorAll('[data-role=cta]')).filter(function(c){return !c.closest('.gnb')&&!/\(nav\)/.test(c.dataset.n||'')&&!c.closest('[data-n="Header / Nav"]')});
+ if(!list.length)return;
+ list.forEach(function(c){
+  try{
+   if(!c.querySelector('.cta-sweep')){var sw=document.createElement('span');sw.className='cta-sweep';sw.setAttribute('aria-hidden','true');c.appendChild(sw)}
+   var ar=c.querySelector('[data-n="icon / arrow"] svg');
+   if(ar){
+    if(!ar.classList.contains('cta-arrows')){
+     var p0=ar.querySelector('path'),col=(p0&&p0.getAttribute('stroke'))||'#FFFAF7';
+     ar.setAttribute('class','cta-arrows');ar.setAttribute('viewBox','0 0 15 13');
+     ar.innerHTML=[0,4,8].map(function(x,i){return '<path class="cx cx'+i+'" d="M'+(x+1.5)+' 2L'+(x+5.5)+' 6.5L'+(x+1.5)+' 11" stroke="'+col+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'}).join('')
+    }
+   }else if(!c.querySelector('.cta-glyph')){
+    var w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT,null),n,hit=null;
+    while((n=w.nextNode())){if(/›\s*$/.test(n.nodeValue))hit=n}
+    if(hit){
+     hit.nodeValue=hit.nodeValue.replace(/›(\s*)$/,'$1');
+     var g=document.createElement('span');g.className='cta-glyph';g.setAttribute('aria-hidden','true');g.innerHTML='<i>›</i><i>›</i><i>›</i>';
+     hit.parentNode.insertBefore(g,hit.nextSibling)
+    }
+   }
+  }catch(e){}
+ });
+ if(!('IntersectionObserver' in window))return;
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('fx-on',e.isIntersecting&&e.intersectionRatio>=.6)})},{threshold:[0,.6,1]});
+ list.forEach(function(c){io.observe(c)});
+ document.addEventListener('visibilitychange',function(){if(document.hidden)list.forEach(function(c){c.classList.remove('fx-on')})});
+})();
