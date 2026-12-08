@@ -220,6 +220,7 @@ ${pc.html}
 ${m.html}
 </div>
 <footer class="biz-m">© 2026 BROKIT · 강남눈썹문신&amp;입술문신 브로킷 강남본점 · 대표 유진영 · 사업자등록번호 821-12-01369</footer>
+<button type="button" class="totop" aria-label="맨 위로 이동"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 8.5 7 3.5l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>TOP</span></button>
 <div class="qr" hidden><img src="../img/line-qr.png" alt="LINE QR" width="160" height="160"><p>LINE 친구 추가 QR</p></div>
 <script src="../assets/config.js"></script>
 <script src="../assets/app.js"></script>

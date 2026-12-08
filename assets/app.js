@@ -33,4 +33,13 @@ document.querySelectorAll('[data-acc]').forEach(function(t){
  t.addEventListener('click',tog);t.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}});
 });
 window.addEventListener('resize',function(){document.querySelectorAll('[data-answer],[data-acclist]').forEach(function(b){if(b.style.maxHeight!=='0px')b.style.maxHeight=b.scrollHeight+'px'})});
+// TOP button
+var tt=document.querySelector('.totop');
+if(tt){
+ var st=document.querySelector('.sticky');
+ function place(){var h=0;if(st&&document.documentElement.dataset.view==='m'){h=st.getBoundingClientRect().height}tt.style.bottom=(h+16)+'px'}
+ function vis(){tt.classList.toggle('on',window.scrollY>innerHeight*0.8)}
+ tt.addEventListener('click',function(){var rm=window.matchMedia('(prefers-reduced-motion:reduce)').matches;window.scrollTo({top:0,behavior:rm?'auto':'smooth'})});
+ window.addEventListener('scroll',vis,{passive:true});window.addEventListener('resize',function(){place();vis()});place();vis();
+}
 })();
