@@ -41,11 +41,11 @@ function build(){
  });
  /* POINT SUMMARY */
  S(/Summary$/).forEach(function(s){N('Keywords',s).concat(N('Who',s).filter(function(w){return w.parentElement&&w.parentElement.dataset.n!=='Who cards'})).forEach(function(e,i){add(e,'fd',i*.15)})});
- /* BEFORE & AFTER — heading fades; before photo wipes in, after photo follows; photos are never scaled or moved */
+ /* BEFORE & AFTER — heading fades; each before/after card (photos + caption) rises in as one unit; photos are never scaled or masked */
  S(/After$/).forEach(function(s){
   heading(s);
-  Q('[data-n="Before/After"]',s).forEach(function(b){add(N('Before',b)[0],'wl',0);add(N('After',b)[0],'wl',.22)});
-  N('Caption',s).forEach(function(e){add(e,'fd',.1)})
+  var cs=N('Case',s);if(!cs.length)cs=Q('[data-n^="CASE "]',s);
+  cs.forEach(function(c,i){add(c,'fd',(i%2)*.12)})
  });
  /* JOURNEY — steps appear in sequence */
  S(/^Journey/).forEach(function(s){heading(s);Q('[data-n^="Step "]',s).filter(function(e){return /^Step \d\d$/.test(e.dataset.n)}).forEach(function(e,i){add(e,'fd',i*.1)})});
