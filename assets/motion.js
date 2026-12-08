@@ -34,8 +34,15 @@ function build(view){
  });
  /* OPTION / POINT — photo reveals through its mask, copy fades in */
  S(view,/band$/).forEach(function(s){
-  N('Arch image',s).forEach(function(f){add(f,'wp',0)});
+  var md=N('Option media',s);
+  if(md.length)md.forEach(function(f){add(f,'wp',0)});
+  else N('Arch image',s).concat(N('Arch image (block)',s)).forEach(function(f){add(f,'wp',0)});
   N('Option text',s).forEach(function(el){add(el,'fd',160)})
+ });
+ /* MOBILE POINT — photo and its block reveal together, copy fades in */
+ S(view,/^Point dd/).forEach(function(s){
+  N('Image row',s).forEach(function(e){add(e,'wp',0)});
+  N('Top',s).forEach(function(e){add(e,'fd',0)});N('Bottom',s).forEach(function(e){add(e,'fd',160)})
  });
  /* POINT SUMMARY — keyword and audience blocks fade in once (no per-chip motion) */
  S(view,/Summary$/).forEach(function(s){N('Keywords',s).concat(N('Who',s).filter(function(w){return w.parentElement&&w.parentElement.dataset.n!=='Who cards'})).forEach(function(el,i){add(el,'fd',i*140)})});
