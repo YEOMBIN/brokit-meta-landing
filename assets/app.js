@@ -49,6 +49,7 @@ function glyph(root,open){var t=root.querySelectorAll('.t,.t span');for(var i=0;
  function stopTween(){if(tw){cancelAnimationFrame(tw.id);tw=null}}
  ['wheel','touchstart','mousedown','keydown'].forEach(function(e){addEventListener(e,stopTween,{passive:true})});
  function setOpen(it,open,instant){var a=it.querySelector('[data-answer]'),q=it.firstElementChild;it._open=open;setH(a,open,instant);it.classList.toggle('faq-open',open);q.setAttribute('aria-expanded',open)}
+ function phone(){return matchMedia('(max-width:767px)').matches}
  function topInset(){var b=0;[].forEach.call(document.querySelectorAll('.gnb'),function(h){var cs=getComputedStyle(h);if(cs.display==='none'||cs.visibility==='hidden')return;var r=h.getBoundingClientRect();if(r.height>0)b=Math.max(b,r.bottom)});return Math.max(0,b)}
  function botInset(){var s=document.querySelector('.sticky');if(!s||s.classList.contains('away'))return 0;var r=s.getBoundingClientRect(),cs=getComputedStyle(s);return(cs.display!=='none'&&r.height>0&&r.top<innerHeight)?Math.max(0,innerHeight-r.top):0}
  function tween(from,to){
@@ -69,7 +70,7 @@ function glyph(root,open){var t=root.querySelectorAll('.t,.t span');for(var i=0;
   var was=it._open;stopTween();clearTimeout(timer);
   (groups.get(it.parentElement)||[]).forEach(function(o){if(o!==it&&o._open)setOpen(o,false)});
   setOpen(it,!was);
-  if(!was)timer=setTimeout(function(){center(it)},rm?30:420)   /* after both height transitions settled */
+  if(!was&&phone())timer=setTimeout(function(){if(phone())center(it)},rm?30:420)   /* mobile only: PC/tablet keep the scroll position */   /* after both height transitions settled */
  }
  items.forEach(function(it){
   var q=it.firstElementChild,g=q.lastElementChild;
@@ -95,7 +96,7 @@ var stk=document.querySelector('.sticky');
 function heroCta(){var l=document.querySelectorAll('.v-m [data-role=cta]');for(var i=0;i<l.length;i++){if(!l[i].closest('.sticky'))return l[i]}return null}
 function stickyState(){
  if(!stk)return;var m=document.documentElement.dataset.view==='m';var h=heroCta();
- var away=m&&h?h.getBoundingClientRect().bottom>0:false;
+ var away=false;if(m&&h){var hs=h.closest('.sec'),nx=hs&&hs.nextElementSibling;/* hero is pinned (sticky) and the next section slides over it: the hero CTA is gone once that section reaches the CTA's bottom edge, not when the CTA scrolls off */ away=nx?nx.getBoundingClientRect().top>h.getBoundingClientRect().bottom:h.getBoundingClientRect().bottom>0}
  if(stk.classList.contains('away')!==away){stk.classList.toggle('away',away);if(window.__tt)window.__tt()}
 }
 addEventListener('scroll',stickyState,{passive:true});addEventListener('resize',stickyState);stickyState();
@@ -153,14 +154,14 @@ document.querySelectorAll('.view [data-role=cta]').forEach(function(c){for(var p
     if(!ar.classList.contains('cta-arrows')){
      var p0=ar.querySelector('path'),col=(p0&&p0.getAttribute('stroke'))||'#FFFAF7';
      ar.setAttribute('class','cta-arrows');ar.setAttribute('viewBox','0 0 15 13');
-     ar.innerHTML=[0,4.3,8.6].map(function(x,i){return '<path class="cx cx'+i+'" d="M'+(x+1.5)+' 2L'+(x+5.5)+' 6.5L'+(x+1.5)+' 11" stroke="'+col+'" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'}).join('')
+     ar.innerHTML=[0,4.6,9.2].map(function(x,i){return '<path class="cx cx'+i+'" d="M'+(x+1)+' 2.2L'+(x+4.6)+' 6.5L'+(x+1)+' 10.8Z" fill="'+col+'" stroke="'+col+'" stroke-width="1" stroke-linejoin="round"/>'}).join('')
     }
    }else if(!c.querySelector('.cta-glyph')){
     var w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT,null),n,hit=null;
     while((n=w.nextNode())){if(/›\s*$/.test(n.nodeValue))hit=n}
     if(hit){
      hit.nodeValue=hit.nodeValue.replace(/›(\s*)$/,'$1');
-     var g=document.createElement('span');g.className='cta-glyph';g.setAttribute('aria-hidden','true');g.innerHTML='<i>›</i><i>›</i><i>›</i>';
+     var g=document.createElement('span');g.className='cta-glyph';g.setAttribute('aria-hidden','true');g.innerHTML='<i>▶</i><i>▶</i><i>▶</i>';
      hit.parentNode.insertBefore(g,hit.nextSibling)
     }
    }

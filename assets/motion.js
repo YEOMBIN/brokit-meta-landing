@@ -26,20 +26,52 @@ function add(el,kind,d,extra){
 function S(re){return Q(':scope>.sec',view).filter(function(s){return re.test(s.dataset.sec||'')&&vis(s)})}
 function heading(s,d){var h=N('Section heading',s)[0]||N('FAQ heading',s)[0];add(h,'fd',d||0)}
 
+
+/* Treatment band. Wrapper separation: the animation wrapper (Option media / Image row) only moves + fades, never masks; the arch
+   mask lives on the photo element itself (border-radius), so card and back layer are never clipped while moving.
+   One timeline u (0..1, 1.3s) per band; every part starts at its own offset d and runs for 70% of it (~0.9s), so card → back layer →
+   number → title → copy are staggered ~0.1s apart. u runs forward/backward in real time from the band's position (hysteresis). */
+function bez(x1,y1,x2,y2){return function(x){if(x<=0)return 0;if(x>=1)return 1;var t=x,i,cx,d;for(i=0;i<6;i++){cx=3*(1-t)*(1-t)*t*x1+3*(1-t)*t*t*x2+t*t*t-x;d=3*(1-t)*(1-t)*x1+6*(1-t)*t*(x2-x1)+3*t*t*(1-x2);if(Math.abs(d)<1e-5)break;t-=cx/d}t=clamp(t,0,1);return 3*(1-t)*(1-t)*t*y1+3*(1-t)*t*t*y2+t*t*t}}
+var soft=bez(.22,.61,.36,1);
+function bgOf(root){var c=[root].concat(Q('*',root));for(var i=0;i<c.length;i++){var cs=getComputedStyle(c[i]);if(cs.backgroundImage.indexOf("url(")>=0&&cs.backgroundImage.indexOf(',')<0){var sz=cs.backgroundSize.split(' '),ps=cs.backgroundPosition.split(' ');if(sz.length===2&&/px$/.test(sz[0])&&/px$/.test(sz[1])&&/px$/.test(ps[0])&&/px$/.test(ps[1]))return{el:c[i],w:parseFloat(sz[0]),h:parseFloat(sz[1]),x:parseFloat(ps[0]),y:parseFloat(ps[1])}}}return null}
+function part(it,el,d,dy){if(!el||!vis(el))return;el.style.setProperty('--dy',(dy)+'px');el.classList.add('mo','mo-fd');el.style.setProperty('--p',0);it.parts.push({el:el,d:d})}
+function band(s){
+ var it={kind:'pt',el:s,band:s,parts:[],u:0,on:false,cur:0,tgt:0,top:0,h:0,x:1,e:0,bg:null};
+ var md=N('Option media',s)[0]||N('Image row',s)[0];
+ if(md){
+  part(it,md,0,34);
+  var bk=N('Arch image (block)',md)[0];if(bk)part(it,bk,.1,52);
+  var ph=N('Arch image',md)[0];if(ph)it.bg=bgOf(ph)
+ }
+ var ot=N('Option text',s)[0];
+ if(ot){
+  var hd=N('Head',ot)[0],n=0,ds=[.16,.24,.32,.38,.42];
+  if(hd){var kids=A(hd.children);kids.forEach(function(k,i){part(it,k,i?.2:.14,26)});n=0}
+  A(ot.children).forEach(function(c){if(c===hd)return;part(it,c,ds[Math.min(n+1,ds.length-1)]-.0+ (n>2?.0:0),28);n++})
+ }else{N('Top',s).forEach(function(e){part(it,e,.14,26)});N('Bottom',s).forEach(function(e){part(it,e,.26,26)})}
+ if(it.parts.length||it.bg){it.el.style.setProperty('--band','1');items.push(it)}
+}
+function stepPt(it,sy,dt){
+ var bt=it.band.getBoundingClientRect().top;
+ if(it.on){if(bt>vh*.88)it.on=false}else if(bt<vh*.74)it.on=true;
+ if(maxScroll-sy<6&&bt<vh)it.on=true;
+ it.tgt=it.on?1:0;var m=amp();
+ if(bt+it.h<0)it.u=it.tgt;else if(it.u!==it.tgt){var k=dt/1300;it.u=it.tgt>it.u?Math.min(it.tgt,it.u+k):Math.max(it.tgt,it.u-k)}
+ it.parts.forEach(function(p){var e=soft(clamp((it.u-p.d)/.7,0,1));p.el.style.setProperty('--p',e.toFixed(4))});
+ if(it.bg){ /* inner photo: 8% oversize, drifts with scroll position and settles as the card lands */
+  var b=it.bg,e0=soft(clamp(it.u/.7,0,1)),par=clamp((bt+it.h/2-vh/2)/vh,-1,1),H=b.h,W=b.w;
+  b.el.style.backgroundSize=(W*1.08)+'px '+(H*1.08)+'px';
+  b.el.style.backgroundPosition=(b.x-W*.04)+'px '+(b.y-H*.04+(par*.03+(1-e0)*.025)*H*m)+'px'}
+ return it.u!==it.tgt
+}
+
 function build(){
  /* PRICE — restrained: cards fade in one after another */
  S(/^Price$/).forEach(function(s){N('Price card 1',s).concat(N('Price card 2',s),N('Price card 3',s)).forEach(function(e,i){add(e,'fd',i*.12)});add(N('Product row',s)[0],'fd',0)});
  /* CUSTOMER CONCERNS — heading, then each card scales in with a staggered start */
  S(/^Reasons$/).forEach(function(s){heading(s);N('Reason card',s).forEach(function(e,i){add(e,'sc',i*.14)})});
- /* TREATMENT INTRO — photo rises through its arch mask, copy fades in slightly later */
- S(/band$|^Point /).forEach(function(s){
-  var md=N('Option media',s);
-  if(md.length)md.forEach(function(f){add(f,'wp',0)});
-  else N('Arch image (block)',s).concat(N('Arch image',s)).slice(0,1).forEach(function(f){add(f,'wp',0)});
-  N('Image row',s).forEach(function(e){add(e,'wp',0)});
-  N('Option text',s).concat(N('Top',s)).forEach(function(e){add(e,'fd',.15)});N('Bottom',s).forEach(function(e){add(e,'fd',.3)});
- items.forEach(function(it){if(!it.band&&s.contains(it.el))it.band=s})
- });
+ /* TREATMENT INTRO — time-based, bidirectional: image card + back layer + inner photo + number → title → copy (see band()) */
+ S(/band$|^Point /).forEach(function(s){band(s);items.forEach(function(it){if(!it.band&&it.kind!=='pt'&&s.contains(it.el))it.band=s})});
  /* POINT SUMMARY */
  S(/Summary$/).forEach(function(s){N('Keywords',s).concat(N('Who',s).filter(function(w){return w.parentElement&&w.parentElement.dataset.n!=='Who cards'})).forEach(function(e,i){add(e,'fd',i*.15)})});
  /* BEFORE & AFTER — heading fades; each before/after card (photos + caption) rises in as one unit; photos are never scaled or masked */
@@ -117,7 +149,7 @@ function frame(now){
   var sy=scrollY,dt=Math.min(64,last?now-last:16);last=now;
   var k=1-Math.exp(-dt/85),moving=false;
   for(var i=0;i<items.length;i++){
-   var it=items[i];it.tgt=target(it,sy);
+   var it=items[i];if(it.kind==='pt'){if(stepPt(it,sy,dt))moving=true;continue}it.tgt=target(it,sy);
    if(it.top-sy+it.h<0)it.cur=it.tgt;      /* fully above the screen: snap */
    else{var d=it.tgt-it.cur;if(Math.abs(d)<.004)it.cur=it.tgt;else{it.cur+=d*k;moving=true}}
    paint(it,it.cur)
@@ -128,7 +160,7 @@ function frame(now){
 function req(){if(!raf&&!dead)raf=requestAnimationFrame(frame)}
 function fail(err){
  dead=true;try{console.warn('[motion] disabled:',err)}catch(e){}
- items.forEach(function(it){it.el.classList.remove('mo','mo-'+it.kind);it.el.style.removeProperty('--p')});
+ items.forEach(function(it){if(it.kind==='pt'){it.parts.forEach(function(p){p.el.classList.remove('mo','mo-fd');p.el.style.removeProperty('--p')});if(it.bg){it.bg.el.style.backgroundSize='';it.bg.el.style.backgroundPosition=''}return}it.el.classList.remove('mo','mo-'+it.kind);it.el.style.removeProperty('--p')});
  Q('.stk').forEach(function(b){b.classList.remove('stk')});
  Q('.ld').forEach(function(b){b.classList.remove('ld','ld-img','ld-tx','in')})
 }
@@ -140,7 +172,7 @@ function init(){
  try{
   view=document.querySelector('.view.v-'+(v==='m'?'m':'pc'));
   prep();build();prep();hero();stack();measure();
-  items.forEach(function(it){var t=target(it,scrollY);it.cur=it.top-scrollY+it.h<0?t:0;it.tgt=t;paint(it,it.cur)});
+  items.forEach(function(it){if(it.kind==='pt'){stepPt(it,scrollY,0);return}var t=target(it,scrollY);it.cur=it.top-scrollY+it.h<0?t:0;it.tgt=t;paint(it,it.cur)});
   de.classList.add('motion-on');req()
  }catch(err){fail(err)}
 }

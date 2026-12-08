@@ -159,3 +159,6 @@ html.hdr-init .gnb-pc{transition:none!important}
 .cta-glyph{font-size:1.3em;line-height:1;margin-right:-.32em;vertical-align:-.08em}
 .cta-glyph i+i{margin-left:-.26em}
 [data-faq]>div:first-child>.t:last-child{display:flex;align-items:center;align-self:stretch}
+/* CTA arrow = solid triangles (▶) */
+.cta-glyph i{font-size:.6em;line-height:1;vertical-align:.12em}
+.cta-glyph i+i{margin-left:.05em}
