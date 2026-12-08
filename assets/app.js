@@ -42,4 +42,43 @@ if(tt){
  tt.addEventListener('click',function(){var rm=window.matchMedia('(prefers-reduced-motion:reduce)').matches;window.scrollTo({top:0,behavior:rm?'auto':'smooth'})});
  window.addEventListener('scroll',vis,{passive:true});window.addEventListener('resize',function(){place();vis()});place();vis();
 }
+// scroll reveal (text + images)
+(function(){
+ if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ var done={};
+ function init(){
+  var v=document.documentElement.dataset.view;if(!v||done[v])return;done[v]=1;
+  var root=document.querySelector('.view.v-'+(v==='m'?'m':'pc'));if(!root)return;
+  var vw=root.getBoundingClientRect().width;var list=[];
+  root.querySelectorAll('.t,*').forEach(function(el){
+   if(el.closest('.ovl,[data-answer],[data-acclist]'))return;
+   var isT=el.classList.contains('t'),img=false;
+   if(!isT){
+    if(el.tagName==='IMG')img=true;
+    else{var bg=getComputedStyle(el).backgroundImage;if(bg&&bg.indexOf('url(')>-1&&!el.querySelector('.t'))img=true}
+    if(!img)return;
+    var r=el.getBoundingClientRect();if(r.width>vw*.8&&r.height>400)return;
+   }
+   if(list.indexOf(el)>-1)return;
+   el.classList.add('rv');if(img)el.classList.add('rv-img');list.push(el);
+  });
+  var map=new Map();
+  function proxy(el){var p=el.parentElement,k=0;while(p&&p!==root&&k<4){var o=getComputedStyle(p).overflowY;if(o!=='visible'&&p.getBoundingClientRect().height<160)return p;p=p.parentElement;k++}return el}
+  var io=new IntersectionObserver(function(es){
+   var n=0;es.forEach(function(e){
+    if(!e.isIntersecting)return;io.unobserve(e.target);
+    (map.get(e.target)||[]).forEach(function(el){
+     el.style.transitionDelay=Math.min(n++,6)*90+'ms';
+     requestAnimationFrame(function(){el.classList.add('rv-in')});
+     setTimeout(function(){el.classList.remove('rv','rv-img','rv-in');el.style.transitionDelay='';el.style.willChange=''},1700+n*90);
+    });
+   });
+  },{threshold:.05,rootMargin:'0px'});
+  var pend=list.slice(),tk=0;
+  function sweep(){tk=0;pend=pend.filter(function(el){if(!el.classList.contains('rv')||el.classList.contains('rv-in'))return false;var r=el.getBoundingClientRect();if(r.width&&(r.bottom<=0||r.top<innerHeight*.97)){var q=proxy(el);var pr=q.getBoundingClientRect();if(pr.top<innerHeight*.97||pr.bottom<=0){el.style.transitionDelay='0ms';el.classList.add('rv-in');setTimeout(function(){el.classList.remove('rv','rv-img','rv-in');el.style.transitionDelay=''},1500);return false}}return true})}
+  addEventListener('scroll',function(){if(!tk)tk=setTimeout(sweep,350)},{passive:true});
+  list.forEach(function(el){var p=proxy(el);if(!map.has(p)){map.set(p,[]);io.observe(p)}map.get(p).push(el)});
+ }
+ init();window.addEventListener('resize',init);
+})();
 })();

@@ -49,3 +49,8 @@ html[data-view=m] .biz-m{display:block}
 .totop:active{transform:scale(.95);transition-duration:.12s}
 .totop:focus-visible{outline:2px solid #fffaf7;outline-offset:3px;box-shadow:0 0 0 5px rgba(68,38,41,.55)}
 html[data-view=m] .totop{right:16px;width:48px;height:48px}
+
+/* scroll reveal */
+.rv{opacity:0;translate:0 32px;transition:opacity 1s cubic-bezier(.4,0,.2,1),translate 1s cubic-bezier(.4,0,.2,1),scale 1.2s cubic-bezier(.4,0,.2,1);will-change:opacity,translate}
+.rv.rv-img{translate:0 40px;scale:.96}
+.rv.rv-in{opacity:1;translate:0 0;scale:1}
