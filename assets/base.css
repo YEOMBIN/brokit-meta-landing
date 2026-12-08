@@ -167,3 +167,6 @@ html.hdr-init .gnb-pc{transition:none!important}
 .cta-glyph i{font-size:.62em;vertical-align:.1em}
 /* PC: push the + circle away from "자세한 이력 보기" (Toggle is width:max-content, so the Figma space-between gap collapsed) */
 .v-pc [data-n="Toggle"]{column-gap:28px}
+/* arrow ▶ optically centred on the label's x-height */
+.cta-glyph{vertical-align:middle;position:relative;top:-.08em}
+.cta-glyph i{vertical-align:middle;line-height:1}
