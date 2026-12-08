@@ -1,0 +1,4 @@
+const fs=require('fs');const L=fs.readFileSync('_src/gen.js','utf8').split('\n');
+const NL=String.fromCharCode(10),LS=String.fromCharCode(8232);
+L[9]=`function tr(str) { if (!TW) return str; const k = ZH.nz(str); if (!k) return str; if (ZH.has(k)) { const v = ZH.get(k); if (v == null) return str; const s = String(str); let a = 0, b = s.length; const ws = c => c === ' ' || c === String.fromCharCode(10) || c === String.fromCharCode(8232); while (a < b && ws(s[a])) a++; while (b > a && ws(s[b - 1])) b--; const lead = s.slice(0, a), trail = s.slice(b); return (lead.indexOf(String.fromCharCode(10)) >= 0 ? lead : '') + v + (trail.indexOf(String.fromCharCode(10)) >= 0 || trail.indexOf(String.fromCharCode(8232)) >= 0 ? trail : ''); } if (/[가-힣]/.test(str)) UNTR.add(k); return str; }`;
+fs.writeFileSync('_src/gen.js',L.join('\n'));

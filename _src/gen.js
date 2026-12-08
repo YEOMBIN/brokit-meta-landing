@@ -3,6 +3,11 @@ const fs = require('fs'), path = require('path');
 const SRC = __dirname, ROOT = path.join(SRC, '..');
 const IMGDIR = path.join(ROOT, 'img');
 const files = () => fs.readdirSync(IMGDIR);
+const TW = process.argv.includes('--tw');
+const UNTR = new Set();
+let ZH = null;
+if (TW) { const z = require('./zh_tw.js'); const ex = fs.existsSync(path.join(__dirname, 'zh_tw_extra.js')) ? require('./zh_tw_extra.js') : {}; const nz = x => String(x).split(String.fromCharCode(8232)).join(' ').split(String.fromCharCode(10)).join(' ').split(String.fromCharCode(13)).join(' ').split(/ +/).join(' ').trim(); ZH = new Map(); for (const [k, v] of Object.entries(Object.assign({}, z.K, ex))) ZH.set(nz(k), v === '(원문 유지)' ? null : v); ZH.nz = nz; }
+function tr(str) { if (!TW) return str; const k = ZH.nz(str); if (!k) return str; if (ZH.has(k)) { const v = ZH.get(k); if (v == null) return str; const s = String(str); let a = 0, b = s.length; const ws = c => c === ' ' || c === String.fromCharCode(10) || c === String.fromCharCode(8232); while (a < b && ws(s[a])) a++; while (b > a && ws(s[b - 1])) b--; const lead = s.slice(0, a), trail = s.slice(b); return (lead.indexOf(String.fromCharCode(10)) >= 0 ? lead : '') + v + (trail.indexOf(String.fromCharCode(10)) >= 0 || trail.indexOf(String.fromCharCode(8232)) >= 0 ? trail : ''); } if (/[가-힣]/.test(str)) UNTR.add(k); return str; }
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const f2 = v => (Math.round(v * 100) / 100).toString();
 const px = v => f2(v) + 'px';
@@ -127,9 +132,9 @@ function gen(tree, tag, css, opts = {}) {
   function textHtml(n) {
     const segs = n.segs; const same = segs.every(s => JSON.stringify([s.f, s.y, s.fw, s.fs, s.ls, s.lh, s.c, s.d, s.tc]) === JSON.stringify([segs[0].f, segs[0].y, segs[0].fw, segs[0].fs, segs[0].ls, segs[0].lh, segs[0].c, segs[0].d, segs[0].tc]));
     const sd = s => { const o = [`font-family:${FF[s.f] || `'${s.f}',sans-serif`}`, `font-weight:${s.fw}`, `font-size:${px(s.fs)}`]; if (/Italic/.test(s.y)) o.push('font-style:italic'); o.push(`letter-spacing:${s.ls.e != null ? f2(s.ls.e) + 'em' : px(s.ls.p)}`); o.push(`line-height:${s.lh ? (s.lh.e != null ? f2(s.lh.e) : px(s.lh.p)) : 'normal'}`); if (s.c) o.push(`color:${s.c}`); if (s.d) o.push(`text-decoration:${s.d === 'STRIKETHROUGH' ? 'line-through' : 'underline'}`); if (s.tc) o.push(`text-transform:${{ UPPER: 'uppercase', LOWER: 'lowercase', TITLE: 'capitalize' }[s.tc] || 'none'}`); return o; };
-    const body = s => esc(s.s).split(String.fromCharCode(8232)).join("<br>").split(String.fromCharCode(10)).join("<br>");
-    if (same) return { decl: sd(segs[0]), html: body(segs[0]) };
-    return { decl: [], html: segs.map(s => `<span class="${css.cls(sd(s).join(';'))}">${body(s)}</span>`).join('') };
+    const body = s => esc(TW && segs.length === 1 ? tr(s.s) : s.s).split(String.fromCharCode(8232)).join("<br>").split(String.fromCharCode(10)).join("<br>");
+    if (same) { if (TW && segs.length > 1) { const j = segs.map(x => x.s).join(''); return { decl: sd(segs[0]), html: esc(tr(j)).split(String.fromCharCode(8232)).join('<br>').split(String.fromCharCode(10)).join('<br>') }; } return { decl: sd(segs[0]), html: body(segs[0]) }; }
+    return { decl: [], html: segs.map(s => `<span class="${css.cls(sd(s).join(';'))}">${TW ? esc(tr(s.s)).split(String.fromCharCode(10)).join('<br>') : body(s)}</span>`).join('') };
   }
   function render(n, parent, d, topLevel) {
     const isMemo = n.t === 'TEXT' && /^내부 메모/.test(n.segs.map(x => x.s).join(''));
@@ -150,8 +155,8 @@ function gen(tree, tag, css, opts = {}) {
       if (n.tar === 'NONE' && n.av && n.av !== 'TOP') { dd.push('display:flex', 'flex-direction:column', `justify-content:${n.av === 'CENTER' ? 'center' : 'flex-end'}`); }
       if (hug && parent && parent.lm && !n.abs) { /* hug width in flow */ }
       const bh = BR[n.id]; if (bh) { th.html = bh.h; dd.push('white-space:pre'); if (bh.ls != null) dd.push(`letter-spacing:${f2(bh.ls)}px`); }
-      if (hug && n.v) dd.push(`width:${px(n.w)}`);
-      if (n.v && parent && parent.lm && !n.abs && !n.hh) dd.push(`height:${px(n.h)}`);
+      if (hug && n.v && !TW) dd.push(`width:${px(n.w)}`);
+      if (n.v && parent && parent.lm && !n.abs && !n.hh && !TW) dd.push(`height:${px(n.h)}`);
       if (hug && !n.segs[0].lh && n.segs.length === 1 && n.h < 60) dd.push(`line-height:${px(n.h)}`);
       return `<div class="t ${css.cls(dd.join(';'))}${hid}"${hug ? '' : ' data-wrap="1"'} data-id="${n.id}">${th.html}</div>`;
     }
@@ -205,17 +210,17 @@ function buildTree(key, css) {
 let BR = {};
 let DETAIL_ROWS = '';
 function buildPage(p) {
-  DETAIL_ROWS = (() => { const t = JSON.parse(fs.readFileSync(path.join(SRC, 'trees', p.pc + '.json'), 'utf8')); let out = ''; (function w(n) { if (n.n === 'Detail list') (n.ch || []).forEach(r => { const tx = (r.ch || []).map(c => (c.segs || []).map(s => s.s).join('')); if (tx.length >= 2) out += `<div class="dl-row"><b>${esc(tx[0])}</b><p>${esc(tx[1])}</p></div>`; }); (n.ch || []).forEach(w); })(t); return out; })();
-  const bf = path.join(SRC, 'breaks', p.dir + '.json'); BR = (!process.argv.includes('--nobr') && fs.existsSync(bf)) ? JSON.parse(fs.readFileSync(bf, 'utf8')) : {};
+  DETAIL_ROWS = (() => { const t = JSON.parse(fs.readFileSync(path.join(SRC, 'trees', p.pc + '.json'), 'utf8')); let out = ''; (function w(n) { if (n.n === 'Detail list') (n.ch || []).forEach(r => { const tx = (r.ch || []).map(c => (c.segs || []).map(s => s.s).join('')); if (tx.length >= 2) out += `<div class="dl-row"><b>${esc(tr(tx[0]))}</b><p>${esc(tr(tx[1]))}</p></div>`; }); (n.ch || []).forEach(w); })(t); return out; })();
+  const bf = path.join(SRC, 'breaks', p.dir + '.json'); BR = (!TW && !process.argv.includes('--nobr') && fs.existsSync(bf)) ? JSON.parse(fs.readFileSync(bf, 'utf8')) : {};
   const css = makeCss();
   const pc = buildTree(p.pc, css), m = buildTree(p.m, css);
   const cssText = [...css.m].map(([d, c]) => `.${c}{${d}}`).join('\n');
-  fs.mkdirSync(path.join(ROOT, p.dir), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, p.dir, 'page.css'), cssText);
+  const OUTD = TW ? path.join('tw', p.dir) : p.dir; fs.mkdirSync(path.join(ROOT, OUTD), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, OUTD, 'page.css'), TW ? cssText.split('../img/').join('../../img/') : cssText);
   const logoOf = key => { const t = JSON.parse(fs.readFileSync(path.join(SRC, 'trees', key + '.json'), 'utf8')); let f = null; (function w(n) { if (!f && n.n === 'Logo / BROKIT' && n.baked) f = n.baked; (n.ch || []).forEach(w); })(t); return f ? '../img/' + key + '_' + f : ''; };
   const logoPc = logoOf(p.pc), logoM = logoOf(p.m);
-  const html = `<!doctype html>
-<html lang="ko">
+  let html = `<!doctype html>
+<html lang="${TW ? 'zh-Hant-TW' : 'ko'}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -245,9 +250,22 @@ ${m.html}
 <script src="../assets/motion.js"></script>
 </body>
 </html>`;
-  fs.writeFileSync(path.join(ROOT, p.dir, 'index.html'), html);
+  if (TW) {
+    html = html.split('../img/').join('../../img/').split('../assets/').join('../../assets/').replace('href="page.css"', 'href="page.css"')
+      .replace('<meta name="robots" content="noindex,nofollow">', '<meta name="robots" content="noindex,nofollow"><link rel="alternate" hreflang="ko" href="../../' + p.dir + '/">')
+      .replace('family=Noto+Sans+KR:wght@300;400;500;700', 'family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500;700')
+      .replace('family=Noto+Serif+TC:wght@400', 'family=Noto+Serif+TC:wght@400;600')
+      .replace(new RegExp('<title>.*?<' + '/title>'), () => '<title>' + esc(TW_META[p.dir].title) + '</title>')
+      .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(TW_META[p.dir].desc) + '">')
+      .replace('aria-label="상단 메뉴"', 'aria-label="頂部選單"').replace('aria-label="상단 메뉴"', 'aria-label="頂部選單"')
+      .replace('© 2026 BROKIT · 강남눈썹문신&amp;입술문신 브로킷 강남본점 · 대표 유진영 · 사업자등록번호 821-12-01369', '© 2026 BROKIT · 江南眉毛紋繡&amp;唇部紋繡 BROKIT 江南本店 · 代表 Yoo Jin-young · 營業登記號碼 821-12-01369')
+      .replace('aria-label="맨 위로 이동"', 'aria-label="回到頂端"').replace('LINE 친구 추가 QR', '加入 LINE 好友 QR Code').replace('aria-label="BROKIT 맨 위로"', 'aria-label="BROKIT 回到頂端"');
+  }
+  fs.writeFileSync(path.join(ROOT, OUTD, 'index.html'), html);
   console.log(p.dir, 'css rules', css.m.size, 'html KB', (html.length / 1024) | 0);
 }
+const TW_META = { lip: { title: 'BROKIT 唇部半永久 · 首爾江南', desc: '從唇色到唇形輪廓，在首爾遇見專屬於你的客製化唇部設計。' }, hairline: { title: 'BROKIT 髮際線半永久 · 首爾江南', desc: '從細緻的髮絲紋理到柔和的陰影，在首爾遇見客製化髮際線設計。' }, brow: { title: 'BROKIT 眉毛半永久 · 首爾江南', desc: '從臉部比例到每一根眉毛的紋理，在首爾設計專屬於你的眉形。' } };
 const only = process.argv[2] && !process.argv[2].startsWith('-') ? process.argv[2] : null;
 for (const k of Object.keys(PAGES)) if (!only || only === k) buildPage(PAGES[k]);
+if (TW) { fs.writeFileSync(path.join(SRC, 'tw_untranslated.json'), JSON.stringify([...UNTR], null, 1)); console.log('UNTRANSLATED', UNTR.size); }
 if (MISSING.size) console.log('MISSING imgs', [...MISSING].join(','));
