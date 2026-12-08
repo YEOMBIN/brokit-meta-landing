@@ -160,7 +160,8 @@ function gen(tree, tag, css, opts = {}) {
       const L = bgLayers([p], n, tag, { keepTrans: true });
       return L.length ? `<div class="${css.cls('position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;border-radius:inherit;background:' + L[0] + ';opacity:' + p.op)}"></div>` : '';
     }).join('');
-    const kids = ovl + (n.ch || []).map(c => render(c, n, d + 1)).join('');
+    let kids = ovl + (n.ch || []).map(c => render(c, n, d + 1)).join('');
+    if (DETAIL_ROWS && n.n.startsWith('Detail accordion') && !(n.ch || []).some(c => c.n === 'Detail list')) kids += `<div class="dl" data-acclist>${DETAIL_ROWS}</div>`;
     const role = (n.n.startsWith("CTA / LINE") || n.n.startsWith("CTAButton")) ? ' data-role="cta"' : n.n === "FAQ item" ? ' data-faq data-auto' : n.n === "Answer" ? ' data-answer' : n.n === "Toggle" ? ' data-acc' : n.n.startsWith("Detail accordion") ? ' data-auto' : n.n === "Detail list" ? ' data-acclist' : '';
     return `<div class="${css.cls(dd.join(';'))}${hid}" data-n="${esc(n.n)}" data-id="${n.id}"${role}>${kids}</div>`;
   }
@@ -191,13 +192,17 @@ function buildTree(key, css) {
   return { html: secs.join('\n') + ov, w: tree.w, h: tree.h };
 }
 let BR = {};
+let DETAIL_ROWS = '';
 function buildPage(p) {
+  DETAIL_ROWS = (() => { const t = JSON.parse(fs.readFileSync(path.join(SRC, 'trees', p.pc + '.json'), 'utf8')); let out = ''; (function w(n) { if (n.n === 'Detail list') (n.ch || []).forEach(r => { const tx = (r.ch || []).map(c => (c.segs || []).map(s => s.s).join('')); if (tx.length >= 2) out += `<div class="dl-row"><b>${esc(tx[0])}</b><p>${esc(tx[1])}</p></div>`; }); (n.ch || []).forEach(w); })(t); return out; })();
   const bf = path.join(SRC, 'breaks', p.dir + '.json'); BR = (!process.argv.includes('--nobr') && fs.existsSync(bf)) ? JSON.parse(fs.readFileSync(bf, 'utf8')) : {};
   const css = makeCss();
   const pc = buildTree(p.pc, css), m = buildTree(p.m, css);
   const cssText = [...css.m].map(([d, c]) => `.${c}{${d}}`).join('\n');
   fs.mkdirSync(path.join(ROOT, p.dir), { recursive: true });
   fs.writeFileSync(path.join(ROOT, p.dir, 'page.css'), cssText);
+  const logoOf = key => { const t = JSON.parse(fs.readFileSync(path.join(SRC, 'trees', key + '.json'), 'utf8')); let f = null; (function w(n) { if (!f && n.n === 'Logo / BROKIT' && n.baked) f = n.baked; (n.ch || []).forEach(w); })(t); return f ? '../img/' + key + '_' + f : ''; };
+  const logoPc = logoOf(p.pc), logoM = logoOf(p.m);
   const html = `<!doctype html>
 <html lang="ko">
 <head>
@@ -213,6 +218,7 @@ function buildPage(p) {
 <link rel="stylesheet" href="page.css">
 </head>
 <body>
+<header class="gnb" aria-label="상단 메뉴"><a class="gnb-logo" href="#top" aria-label="BROKIT 맨 위로"><i class="gl-pc" style="background-image:url(${logoPc})"></i><i class="gl-m" style="background-image:url(${logoM})"></i></a><div class="gnb-cta" data-role="cta"><span>LINE 상담하기</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div></header>
 <div class="view v-pc">
 ${pc.html}
 </div>
