@@ -59,3 +59,8 @@ html[data-view=m] .totop{right:16px;width:48px;height:48px}
 html[data-view=m] .sticky{transition:transform .5s cubic-bezier(.4,0,.2,1),opacity .5s cubic-bezier(.4,0,.2,1),visibility 0s linear 0s}
 html[data-view=m] .sticky.away{transform:translateY(100%);opacity:0;visibility:hidden;pointer-events:none;transition:transform .5s cubic-bezier(.4,0,.2,1),opacity .5s cubic-bezier(.4,0,.2,1),visibility 0s linear .5s}
 html[data-view=m] .totop{transition-property:opacity,transform,visibility,background-color,bottom}
+
+/* sticky stacking: price section slides up over the hero */
+.view>.sec[data-sec=Hero]{position:sticky;top:var(--hero-top,0px);z-index:0}
+.view>.sec:not([data-sec=Hero]){z-index:2}
+.sec>.ovl{z-index:1}

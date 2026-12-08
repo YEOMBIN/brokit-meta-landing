@@ -42,6 +42,9 @@ function stickyState(){
  if(stk.classList.contains('away')!==away){stk.classList.toggle('away',away);if(window.__tt)window.__tt()}
 }
 addEventListener('scroll',stickyState,{passive:true});addEventListener('resize',stickyState);stickyState();
+// hero sticky offset: if hero is taller than the viewport, stick its bottom edge
+function heroTop(){document.querySelectorAll('.view>.sec[data-sec=Hero]').forEach(function(h){if(!h.offsetHeight)return;h.style.setProperty('--hero-top',Math.min(0,innerHeight-h.offsetHeight)+'px')})}
+heroTop();addEventListener('resize',heroTop);
 // TOP button
 var tt=document.querySelector('.totop');
 if(tt){
