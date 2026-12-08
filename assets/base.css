@@ -16,9 +16,6 @@ html[data-view=m] .v-m{display:block}
 .sticky{position:fixed;left:0;right:0;bottom:0;z-index:50}
 .biz-m{display:none;background:#442629;color:#bf9c98;font:400 11px/1.6 'Noto Sans KR',sans-serif;letter-spacing:-.05em;text-align:center;padding:24px 24px 112px}
 html[data-view=m] .biz-m{display:block}
-[data-role=cta]{cursor:pointer;transition:transform .35s cubic-bezier(.4,0,.2,1),filter .35s}
-[data-role=cta]:hover{filter:brightness(1.06)}
-[data-role=cta]:active{transform:scale(.98)}
 [data-faq] [data-answer]{overflow:hidden;transition:max-height .45s cubic-bezier(.4,0,.2,1),opacity .35s ease}
 [data-faq]>div:first-child{cursor:pointer}
 [data-acc]{cursor:pointer}
@@ -29,3 +26,17 @@ html[data-view=m] .biz-m{display:block}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 [data-auto]{height:auto!important}
 .shut{padding-top:0!important;padding-bottom:0!important;margin:0!important}[data-answer],[data-acclist]{transition:max-height .45s cubic-bezier(.4,0,.2,1),opacity .35s ease,padding .45s cubic-bezier(.4,0,.2,1)}
+
+/* CTA motion + color change */
+[data-role=cta]{cursor:pointer;-webkit-tap-highlight-color:transparent;isolation:isolate;transition:transform .45s cubic-bezier(.4,0,.2,1),filter .45s cubic-bezier(.4,0,.2,1)}
+[data-role=cta]::before{content:'';position:absolute;inset:0;border-radius:inherit;background:#1c7300;opacity:0;transition:opacity .45s cubic-bezier(.4,0,.2,1);pointer-events:none;z-index:0}
+[data-role=cta]>*{z-index:1}
+[data-role=cta] [data-n='icon / arrow'],[data-role=cta] [data-n='icon / chat (LINE 공식 에셋 교체)']{transition:transform .45s cubic-bezier(.4,0,.2,1)}
+@media (hover:hover){
+ [data-role=cta]:hover{transform:translateY(-2px)}
+ [data-role=cta]:hover::before{opacity:.28}
+ [data-role=cta]:hover [data-n='icon / arrow']{transform:translateX(4px)}
+}
+[data-role=cta]:active{transform:translateY(0) scale(.97);filter:none;transition-duration:.12s}
+[data-role=cta]:active::before{opacity:.48;transition-duration:.12s}
+[data-role=cta]:focus-visible{outline:2px solid #fffaf7;outline-offset:3px;box-shadow:0 0 0 5px rgba(53,190,0,.55)}
