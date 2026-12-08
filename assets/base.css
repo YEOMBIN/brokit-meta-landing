@@ -158,3 +158,4 @@ html.hdr-init .gnb-pc{transition:none!important}
 .cta-arrows{overflow:visible;transform:scale(1.3);transform-origin:50% 50%}
 .cta-glyph{font-size:1.3em;line-height:1;margin-right:-.32em;vertical-align:-.08em}
 .cta-glyph i+i{margin-left:-.26em}
+[data-faq]>div:first-child>.t:last-child{display:flex;align-items:center;align-self:stretch}
