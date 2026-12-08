@@ -73,25 +73,20 @@ if(tt){
 // CTA shadows must not be clipped: release overflow on the ancestors of in-page CTAs (up to their section)
 document.querySelectorAll('.view [data-role=cta]').forEach(function(c){for(var p=c.parentElement;p&&!p.classList.contains('sec');p=p.parentElement)p.style.overflow='visible'});
 
-// PC floating header CTA: hidden on entry and while the HERO / price sections are on screen, shown once the price
-// section has scrolled past the header. Driven by real section positions (no fixed scroll values), works both directions.
 (function(){
- var de=document.documentElement,cta=document.querySelector('.gnb-pc [data-role=cta]'),bar=document.querySelector('.gnb-pc');
- if(!cta||!bar)return;
+ /* PC header: hidden from the first entry through Hero and Price; slides in once the section after Price reaches the top of the viewport.
+    Driven by that section's real position (no fixed scroll values), so it reverses on the way back up. */
+ var de=document.documentElement,bar=document.querySelector('.gnb-pc');
+ if(!bar)return;
  var raf=0,state=null;
- function sec(n){var l=document.querySelectorAll('.v-pc>.sec[data-sec="'+n+'"]');return l.length?l[0]:null}
- function compute(){
-  raf=0;if(de.dataset.view!=='pc')return;
-  var price=sec('Price'),hero=sec('Hero'),hb=bar.getBoundingClientRect().bottom,on;
-  if(price){var r=price.getBoundingClientRect();on=r.bottom<=hb+1}            /* below the price section */
-  else if(hero){on=hero.getBoundingClientRect().bottom<=hb}                 /* no price section: after hero */
-  else on=true;
-  if(on!==state){state=on;de.classList.toggle('cta-on',on);cta.setAttribute('aria-hidden',on?'false':'true');cta.tabIndex=on?0:-1}
- }
+ function after(){var s=document.querySelector('.v-pc>.sec[data-sec="Price"]');var n=s&&s.nextElementSibling;while(n&&!(n.classList&&n.classList.contains('sec')))n=n.nextElementSibling;return n}
+ function compute(){raf=0;if(de.dataset.view!=='pc')return;
+  var n=after(),on=n?n.getBoundingClientRect().top<=1:scrollY>600;
+  if(on!==state){state=on;de.classList.toggle('hdr-on',on);bar.setAttribute('aria-hidden',on?'false':'true');
+   [].forEach.call(bar.querySelectorAll('a,button,[data-role=cta]'),function(e){e.tabIndex=on?0:-1})}}
  function req(){if(!raf)raf=requestAnimationFrame(compute)}
- /* first evaluation without a transition so a reload mid-page doesn't animate/flash */
- de.classList.add('cta-init');compute();
- requestAnimationFrame(function(){requestAnimationFrame(function(){de.classList.remove('cta-init')})});
+ de.classList.add('hdr-init');compute();
+ requestAnimationFrame(function(){requestAnimationFrame(function(){de.classList.remove('hdr-init')})});
  addEventListener('scroll',req,{passive:true});addEventListener('resize',function(){state=null;req()});addEventListener('load',req);
  addEventListener('pageshow',function(){state=null;req()});
  if(window.ResizeObserver)new ResizeObserver(req).observe(document.body);
