@@ -37,7 +37,8 @@ function build(){
   if(md.length)md.forEach(function(f){add(f,'wp',0)});
   else N('Arch image (block)',s).concat(N('Arch image',s)).slice(0,1).forEach(function(f){add(f,'wp',0)});
   N('Image row',s).forEach(function(e){add(e,'wp',0)});
-  N('Option text',s).concat(N('Top',s)).forEach(function(e){add(e,'fd',.15)});N('Bottom',s).forEach(function(e){add(e,'fd',.3)})
+  N('Option text',s).concat(N('Top',s)).forEach(function(e){add(e,'fd',.15)});N('Bottom',s).forEach(function(e){add(e,'fd',.3)});
+ items.forEach(function(it){if(!it.band&&s.contains(it.el))it.band=s})
  });
  /* POINT SUMMARY */
  S(/Summary$/).forEach(function(s){N('Keywords',s).concat(N('Who',s).filter(function(w){return w.parentElement&&w.parentElement.dataset.n!=='Who cards'})).forEach(function(e,i){add(e,'fd',i*.15)})});
@@ -102,6 +103,8 @@ function prep(){items.forEach(function(it){it.ty0=ty0})}
 
 function ease(p){return p*p*(3-2*p)}
 function target(it,sy){
+ if(it.band){var bt=it.band.getBoundingClientRect().top,t2=(vh*.98-bt)/(vh*.3)-it.d*.4;
+  if(maxScroll-sy<6&&bt<vh)t2=1;return clamp(t2,0,1)}
  var R=clamp(vh*.3,150,280),top=it.top-sy,t=(vh*.94-top)/R-it.d;
  if(maxScroll-sy<6&&top<vh)t=1;           /* page bottom reached: never leave anything hidden */
  return clamp(t,0,1)
