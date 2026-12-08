@@ -6,6 +6,14 @@ document.querySelectorAll('[data-role=cta]').forEach(function(el){
  el.addEventListener('click',go);
  el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
 });
+// map buttons (Google / Naver), same links as the main BROKIT site
+(function(){var M=window.BROKIT_MAP_URLS||{};
+ document.querySelectorAll('[data-n^="Button / "]').forEach(function(el){
+  var t=(el.textContent||'').trim().toUpperCase(),k=t.indexOf('GOOGLE')===0?'GOOGLE':t.indexOf('NAVER')===0?'NAVER':null;if(!k||!M[k])return;
+  el.setAttribute('role','link');el.setAttribute('tabindex','0');el.setAttribute('aria-label',(k==='GOOGLE'?'Google 지도':'네이버 지도')+'에서 열기');el.style.cursor='pointer';
+  function open(){window.open(M[k],'_blank','noopener')}
+  el.addEventListener('click',open);el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+ })})();
 // QR hover (desktop pointers only)
 var qr=document.querySelector('.qr');
 if(qr&&window.matchMedia('(hover:hover) and (pointer:fine)').matches){

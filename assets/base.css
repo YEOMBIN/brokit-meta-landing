@@ -97,3 +97,5 @@ html[data-view=m] [data-sec="Final CTA"] [data-role=cta]{animation-name:glow-m}
 [data-faq]>div:first-child{transition:opacity .3s ease-in-out}
 [data-faq]>div:first-child:hover{opacity:.72}
 }
+[data-n^="Button / "][role=link]{transition:opacity .3s ease-in-out}
+@media (hover:hover){[data-n^="Button / "][role=link]:hover{opacity:.78}}
