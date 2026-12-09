@@ -251,10 +251,10 @@ ${m.html}
 </body>
 </html>`;
   if (TW) {
-    html = html.split('../img/').join('../../img/').split('../assets/').join('../../assets/').replace('href="page.css"', 'href="page.css"')
+    html = html.split('../img/').join('../../img/').split('../assets/').join('../../assets/').replace('href="page.css"', 'href="page.css"><link rel="stylesheet" href="../../assets/tw-hero.css"').replace('<body>', () => '<body>' + fs.readFileSync(path.join(SRC, 'tw_hero_defs.html'), 'utf8')).split('就算把頭髮綁起來，髮際線依然<br></span>').join('就算把頭髮綁起來，<br>髮際線依然</span>').split('就算把頭髮綁起來，髮際線依然</span>').join('就算把頭髮綁起來，<br>髮際線依然</span>')
       .replace('<meta name="robots" content="noindex,nofollow">', '<meta name="robots" content="noindex,nofollow"><link rel="alternate" hreflang="ko" href="../../' + p.dir + '/">')
       .replace('family=Noto+Sans+KR:wght@300;400;500;700', 'family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500;700')
-      .replace('family=Noto+Serif+TC:wght@400', 'family=Noto+Serif+TC:wght@400;600')
+      .replace('family=Noto+Serif+TC:wght@400', 'family=Noto+Serif+TC:wght@400;600;900')
       .replace(new RegExp('<title>.*?<' + '/title>'), () => '<title>' + esc(TW_META[p.dir].title) + '</title>')
       .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(TW_META[p.dir].desc) + '">')
       .replace('aria-label="상단 메뉴"', 'aria-label="頂部選單"').replace('aria-label="상단 메뉴"', 'aria-label="頂部選單"')
