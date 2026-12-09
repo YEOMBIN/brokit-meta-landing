@@ -172,3 +172,14 @@ html.hdr-init .gnb-pc{transition:none!important}
 .cta-glyph i{vertical-align:middle;line-height:1}
 /* TOP button — PC only (mobile unchanged) */
 @media (min-width:1280px){.totop{width:76px;height:76px;right:32px;bottom:32px;gap:5px;font-size:13px}.totop svg{width:22px;height:22px}}
+/* PC "추천 대상" cards: equal width + equal height (tallest card sets the row), content centred. Mobile untouched. */
+.v-pc [data-n="Who cards"]{align-items:stretch!important}
+.v-pc [data-n="Who cards"]>*{flex:1 1 0!important;width:auto!important;min-width:0;align-items:center!important;justify-content:center;text-align:center}
+.v-pc [data-n="Who cards"]>*>.t{width:auto!important;max-width:100%;text-align:center}
+/* Price card info: Figma stored a fixed text width that is a few px narrower than the browser's real text width, so the
+   last characters (e.g. "(M자 부위 한정)") were clipped. Let the line size to its content. */
+[data-n="Info"]{overflow:visible!important}
+[data-n="Info"]>.t{width:auto!important;max-width:none}
+/* same fixed-width-vs-real-text-width issue: label chip in Point band, footer top line */
+[data-n="Label"],[data-n="Footer top"]{overflow:visible!important}
+[data-n="Label"]>.t,[data-n="Footer top"]>.t{width:auto!important;max-width:none}

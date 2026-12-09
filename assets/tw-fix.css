@@ -1,0 +1,7 @@
+/* zh-Hant (TW) text wrapping — the Korean build uses word-break:keep-all, which forbids ANY break inside CJK runs.
+   For Chinese that means a long sentence can never wrap and runs out of its box. Allow CJK breaks, keep kinsoku (no
+   punctuation at line start) and avoid one-character last lines. */
+html[lang^="zh"] .view [class],html[lang^="zh"] .gnb [class],html[lang^="zh"] .sticky [class]{word-break:normal;overflow-wrap:break-word;line-break:strict;text-wrap:balance}
+.v-m .pc-br{display:none}
+/* hero title: full-width 。 leaves a visible half-em gap after the last glyph — use the font's half-width punctuation forms */
+html[lang^="zh"] .sec[data-sec="Hero"] .t:has(>span)>span{font-feature-settings:"halt" 1;font-kerning:normal}

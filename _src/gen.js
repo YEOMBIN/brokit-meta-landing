@@ -214,9 +214,12 @@ function buildPage(p) {
   const bf = path.join(SRC, 'breaks', p.dir + '.json'); BR = (!TW && !process.argv.includes('--nobr') && fs.existsSync(bf)) ? JSON.parse(fs.readFileSync(bf, 'utf8')) : {};
   const css = makeCss();
   const pc = buildTree(p.pc, css), m = buildTree(p.m, css);
-  const cssText = [...css.m].map(([d, c]) => `.${c}{${d}}`).join('\n');
+  let cssText = [...css.m].map(([d, c]) => `.${c}{${d}}`).join('\n');
   const OUTD = TW ? path.join('tw', p.dir) : p.dir; fs.mkdirSync(path.join(ROOT, OUTD), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, OUTD, 'page.css'), TW ? cssText.split('../img/').join('../../img/') : cssText);
+  /* arch back-plate: its square top corner poked out above the photo's curved corner -> start the plate where the curve ends (x=280) / give the mirrored plate a matching 340px radius */
+  cssText = cssText.split('left:250px;top:0px;width:380px;height:560px;border-radius:0px 0px 280px 0px').join('left:280px;top:0px;width:350px;height:560px;border-radius:0px 0px 280px 0px').split('transform:matrix(1,0,0,-1,-60,560);width:380px;height:560px;border-radius:0px 0px 0px 280px').join('transform:matrix(1,0,0,-1,-60,560);width:380px;height:560px;border-radius:0px 0px 0px 340px');
+  const cssOut = TW ? cssText.replace(/.[a-z0-9]+{[^}]*align-self:stretch[^}]*text-align:right[^}]*}/g, r => (/font-weight:(600|400);/.test(r) && !/font-size:1[0-5]px/.test(r)) ? r.replace(/}$/, ';margin-right:-.5em}') : r) : cssText; /* full-width punctuation sits in the left half of its em box: pull right-aligned zh text half an em right so its visible edge lines up with the label above */
+  fs.writeFileSync(path.join(ROOT, OUTD, 'page.css'), TW ? cssOut.split('../img/').join('../../img/') : cssOut);
   const logoOf = key => { const t = JSON.parse(fs.readFileSync(path.join(SRC, 'trees', key + '.json'), 'utf8')); let f = null; (function w(n) { if (!f && n.n === 'Logo / BROKIT' && n.baked) f = n.baked; (n.ch || []).forEach(w); })(t); return f ? '../img/' + key + '_' + f : ''; };
   const logoPc = logoOf(p.pc), logoM = logoOf(p.m);
   let html = `<!doctype html>
@@ -251,7 +254,9 @@ ${m.html}
 </body>
 </html>`;
   if (TW) {
-    html = html.split('../img/').join('../../img/').split('../assets/').join('../../assets/').replace('href="page.css"', 'href="page.css"><link rel="stylesheet" href="../../assets/tw-hero.css"').replace('<body>', () => '<body>' + fs.readFileSync(path.join(SRC, 'tw_hero_defs.html'), 'utf8')).split('就算把頭髮綁起來，髮際線依然<br></span>').join('就算把頭髮綁起來，<br>髮際線依然</span>').split('就算把頭髮綁起來，髮際線依然</span>').join('就算把頭髮綁起來，<br>髮際線依然</span>')
+    html = html.split('../img/').join('../../img/').split('../assets/').join('../../assets/').replace('href="page.css"', 'href="page.css"><link rel="stylesheet" href="../../assets/tw-hero.css"><link rel="stylesheet" href="../../assets/tw-fix.css"').replace('<body>', () => '<body>' + fs.readFileSync(path.join(SRC, 'tw_hero_defs.html'), 'utf8')).split('就算把頭髮綁起來，髮際線依然<br></span>').join('就算把頭髮綁起來，<br>髮際線依然</span>').split('就算把頭髮綁起來，髮際線依然</span>').join('就算把頭髮綁起來，<br>髮際線依然</span>').split('只靠紋理仍覺得有空缺、在意').join('只靠紋理仍覺得有空缺、<br class="pc-br">在意').split('即使把頭髮綁起來，也希望').join('即使把頭髮綁起來，<br class="pc-br">也希望');
+    for (const t of require('./tw_breaks.js')) { const [x, y] = t.split('|'); html = html.split(x + y).join(x + '<br class="pc-br">' + y); }
+    html = html
       .replace('<meta name="robots" content="noindex,nofollow">', '<meta name="robots" content="noindex,nofollow"><link rel="alternate" hreflang="ko" href="../../' + p.dir + '/">')
       .replace('family=Noto+Sans+KR:wght@300;400;500;700', 'family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500;700')
       .replace('family=Noto+Serif+TC:wght@400', 'family=Noto+Serif+TC:wght@400;600;900')
