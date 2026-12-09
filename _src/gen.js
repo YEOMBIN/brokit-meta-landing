@@ -230,6 +230,7 @@ function buildPage(p) {
 <meta name="robots" content="noindex,nofollow">
 <title>${esc(p.title)}</title>
 <meta name="description" content="${esc(p.desc)}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="BROKIT"><meta property="og:title" content="${esc(p.title)}"><meta property="og:description" content="${esc(p.desc)}"><meta property="og:image" content="https://yeombin.github.io/brokit-meta-landing/img/og-brokit.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://yeombin.github.io/brokit-meta-landing/img/og-brokit.png">
 <script>(function(){var d=document.documentElement;function f(){var w=window.innerWidth||d.clientWidth;var pc=w>=1280;d.setAttribute('data-view',pc?'pc':'m');d.style.setProperty('--z',pc?Math.min(w,2560)/1920:Math.min(w,560)/390)}f();window.addEventListener('resize',f)})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;600&family=Noto+Serif+TC:wght@400&family=Playfair+Display:ital,wght@0,400;1,400&family=Tenor+Sans&display=swap" rel="stylesheet">
