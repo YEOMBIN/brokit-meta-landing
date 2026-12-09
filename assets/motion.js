@@ -66,8 +66,8 @@ function stepPt(it,sy,dt){
 }
 
 function build(){
- /* PRICE — restrained: cards fade in one after another */
- S(/^Price$/).forEach(function(s){N('Price card 1',s).concat(N('Price card 2',s),N('Price card 3',s)).forEach(function(e,i){add(e,'fd',i*.12)});add(N('Product row',s)[0],'fd',0)});
+ /* PRICE — intentionally NO entrance motion: it sits in the first screen right under the hero and must be fully opaque/sharp
+    from the very first paint (no fade, no stagger, nothing scroll-linked). Hero + price are excluded from every reveal. */
  /* CUSTOMER CONCERNS — heading, then each card scales in with a staggered start */
  S(/^Reasons$/).forEach(function(s){heading(s);N('Reason card',s).forEach(function(e,i){add(e,'sc',i*.14)})});
  /* TREATMENT INTRO — time-based, bidirectional: image card + back layer + inner photo + number → title → copy (see band()) */
