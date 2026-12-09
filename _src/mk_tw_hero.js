@@ -9,7 +9,7 @@ function filt(id,k){const f=n=>+(n*k).toFixed(2);
  // hard-edged inner shadow (no blur): inverted alpha shifted by (dx,dy), flood, clipped to glyph
  const is=(i,dx,dy,col,a)=>'<feComponentTransfer in="SourceAlpha" result="v'+i+'"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feOffset in="v'+i+'" dx="'+f(dx)+'" dy="'+f(dy)+'" result="o'+i+'"/><feFlood flood-color="rgb('+col+')" flood-opacity="'+a+'"/><feComposite in2="o'+i+'" operator="in"/><feComposite in2="SourceAlpha" operator="in" result="s'+i+'"/>';
  return '<filter id="'+id+'" x="-4%" y="-8%" width="108%" height="124%" color-interpolation-filters="sRGB">'
- +'<feMorphology in="SourceAlpha" operator="dilate" radius="'+f(.9)+'" result="dil"/><feComposite in="dil" in2="SourceAlpha" operator="out" result="ringA"/><feFlood flood-color="rgb(222,170,166)" flood-opacity=".95"/><feComposite in2="ringA" operator="in" result="ring"/>'
+ +'<feMorphology in="SourceAlpha" operator="dilate" radius="'+f(.45)+'" result="dil"/><feComposite in="dil" in2="SourceAlpha" operator="out" result="ringA"/><feFlood flood-color="rgb(222,170,166)" flood-opacity=".95"/><feComposite in2="ringA" operator="in" result="ring"/>'
  +'<feOffset in="dil" dx="'+f(1)+'" dy="'+f(3)+'" result="d1"/><feFlood flood-color="rgb(90,35,49)" flood-opacity=".27"/><feComposite in2="d1" operator="in" result="dsh"/>'
  +is(1,1.25,1.25,'255,244,230',.85)+is(2,2.2,2.7,'237,184,173',.5)+is(3,-2.2,-2.8,'47,16,29',.75)+is(4,-.8,-1.4,'255,217,203',.61)
  +'<feMerge><feMergeNode in="dsh"/><feMergeNode in="ring"/><feMergeNode in="SourceGraphic"/><feMergeNode in="s1"/><feMergeNode in="s2"/><feMergeNode in="s3"/><feMergeNode in="s4"/></feMerge></filter>';}
@@ -17,7 +17,7 @@ const T='.sec[data-sec="Hero"] .t:has(>span)';
 const css='/* zh-TW HERO title: unified size + 3D glass bevel (hard-edged, no blur). Wine gradient on the block, accent clause in saturated solid rose */\n:root{--bk-gl:'+gloss+';--bk-wine:'+grad(wine)+'}\n'
 +T+'{color:transparent;-webkit-text-fill-color:transparent;background-image:var(--bk-gl),var(--bk-wine);background-size:min(560px,100%) 100%,100% 100%;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;filter:url(#bk-glass)}\n'
 +T+'>span{font-family:\'Noto Serif TC\',\'Noto Serif KR\',serif;font-weight:900;letter-spacing:-.03em}\n'
-+T+'>span:last-child{color:#d12a64;-webkit-text-fill-color:#d12a64}\n'
++T+'>span:last-child{color:#B04561;-webkit-text-fill-color:#B04561}\n'
 +'html[data-view="pc"] '+T+'>span{font-size:68px}\n'
 +'html[data-view="m"] '+T+'{filter:url(#bk-glass-m)}\n';
 const root=path.join(__dirname,'..');
